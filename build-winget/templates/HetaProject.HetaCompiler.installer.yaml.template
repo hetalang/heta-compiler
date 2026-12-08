@@ -5,7 +5,7 @@ PackageVersion: $PACKAGE_VERSION
 InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
-  - RelativeFilePath: heta-compiler.exe
+  - RelativeFilePath: $EXECUTABLE_NAME
     PortableCommandAlias: heta
 Commands:
   - heta

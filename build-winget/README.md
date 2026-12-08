@@ -7,7 +7,11 @@ create a pull request, or publish anything to the WinGet repository.
 ## Prerequisites
 
 - A Windows x64 ZIP release asset at `dist/heta-compiler-windows-x64.zip`.
-  The archive must contain exactly one file: `heta-compiler.exe`.
+  The archive must contain exactly one file: `heta.exe`. Matching the command
+  name allows it to work when WinGet adds the package directory to `PATH`
+  without creating a symbolic link.
+  For older releases, the script also accepts archives containing only
+  `heta-compiler.exe` and uses that name in the generated manifest.
 - `winget` available on `PATH` for validation.
 
 ## Local release preparation

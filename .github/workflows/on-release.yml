@@ -159,7 +159,8 @@ jobs:
           cd ./dist
           cp -Force heta-compiler.exe heta-compiler-win-x64.exe
           tar -czvf ./heta-compiler-windows-x64.tar.gz ./heta-compiler.exe
-          Compress-Archive -Path ./heta-compiler.exe -DestinationPath ./heta-compiler-windows-x64.zip -CompressionLevel Optimal
+          cp -Force heta-compiler.exe heta.exe
+          Compress-Archive -Path ./heta.exe -DestinationPath ./heta-compiler-windows-x64.zip -CompressionLevel Optimal
           cd ..
 
       - name: Get package version
@@ -316,7 +317,7 @@ jobs:
             Write-Error "Version mismatch: expected $env:VERSION, got $actual"
             exit 1
           }
-          $actualFromZip = .\heta-compiler-windows-x64\heta-compiler.exe --version
+          $actualFromZip = .\heta-compiler-windows-x64\heta.exe --version
           if ($actualFromZip -notlike "*$env:VERSION*") {
             Write-Error "ZIP version mismatch: expected $env:VERSION, got $actualFromZip"
             exit 1
