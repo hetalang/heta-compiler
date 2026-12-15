@@ -646,26 +646,26 @@ The `opt` fields list the maximum known context at creation or logging, includin
   - Files:
     - [src/mrgsolve-export/namespace.js](../src/mrgsolve-export/namespace.js)
 
-## 7. Linter configuration structure
+## 7. Audit configuration structure
 
-Each schema violation produces a separate event, with the audit check identifier `linter-config-valid`.
+Each schema violation produces a separate event, with the audit check identifier `audit-config-valid`.
 
-- `LINTER_CHECK_INVALID_OPTIONS` - A linter check has invalid rule-specific options.
+- `AUDIT_CHECK_INVALID_OPTIONS` - An audit check has invalid rule-specific options.
   - `opt`: `diagnosticCode`, `auditCode`, `path`, `keyword`, `params` (for schema errors), `className` (when relevant).
-  - Files: [src/linter/A001.js](../src/linter/A001.js), [src/linter/A002.js](../src/linter/A002.js), [src/linter/A003.js](../src/linter/A003.js), [src/linter/A004.js](../src/linter/A004.js), [src/linter/A005.js](../src/linter/A005.js), [src/linter/A006.js](../src/linter/A006.js), [src/linter/A008.js](../src/linter/A008.js), [src/linter/A021.js](../src/linter/A021.js).
+  - Files: [src/audit/A001.js](../src/audit/A001.js), [src/audit/A002.js](../src/audit/A002.js), [src/audit/A003.js](../src/audit/A003.js), [src/audit/A004.js](../src/audit/A004.js), [src/audit/A005.js](../src/audit/A005.js), [src/audit/A006.js](../src/audit/A006.js), [src/audit/A008.js](../src/audit/A008.js), [src/audit/A021.js](../src/audit/A021.js).
 
-- `LINTER_CONFIG_INVALID_PROPERTY_TYPE` - A linter configuration value has a different type than required by the schema.
+- `AUDIT_CONFIG_INVALID_PROPERTY_TYPE` - An audit configuration value has a different type than required by the schema.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.
-  - Files: [src/linter/validate-config.js](../src/linter/validate-config.js), [src/builder/index.js](../src/builder/index.js).
+  - Files: [src/audit/validate-config.js](../src/audit/validate-config.js), [src/audit/run.js](../src/audit/run.js).
 
-- `LINTER_CONFIG_INVALID_VALUE` - A linter configuration value violates another schema constraint.
+- `AUDIT_CONFIG_INVALID_VALUE` - An audit configuration value violates another schema constraint.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.
-  - Files: [src/linter/validate-config.js](../src/linter/validate-config.js), [src/builder/index.js](../src/builder/index.js).
+  - Files: [src/audit/validate-config.js](../src/audit/validate-config.js), [src/audit/run.js](../src/audit/run.js).
 
-- `LINTER_CONFIG_MISSING_PROPERTY` - A required linter configuration property is missing.
+- `AUDIT_CONFIG_MISSING_PROPERTY` - A required audit configuration property is missing.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.
-  - Files: [src/linter/validate-config.js](../src/linter/validate-config.js), [src/builder/index.js](../src/builder/index.js).
+  - Files: [src/audit/validate-config.js](../src/audit/validate-config.js), [src/audit/run.js](../src/audit/run.js).
 
-- `LINTER_CONFIG_UNKNOWN_PROPERTY` - A linter configuration contains a property forbidden by the schema.
+- `AUDIT_CONFIG_UNKNOWN_PROPERTY` - An audit configuration contains a property forbidden by the schema.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.
-  - Files: [src/linter/validate-config.js](../src/linter/validate-config.js), [src/builder/index.js](../src/builder/index.js).
+  - Files: [src/audit/validate-config.js](../src/audit/validate-config.js), [src/audit/run.js](../src/audit/run.js).

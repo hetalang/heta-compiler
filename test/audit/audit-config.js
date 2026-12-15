@@ -1,0 +1,500 @@
+/* global describe, it, beforeEach, afterEach */
+const { expect } = require('chai');
+const { spawnSync } = require('child_process');
+const fs = require('fs-extra');
+const os = require('os');
+const path = require('path');
+const { Builder } = require('../../src');
+const { validateAuditConfig } = require('../../src/audit/validate-config');
+const HetaLevelError = require('../../src/heta-level-error');
+
+const cli = path.resolve(__dirname, '../../bin/heta-build.js');
+const validConfig = `id: example-audit
+preflightChecks:
+  builderVersion: "^0.12.3"
+  missingChecks: error
+  unknownChecks: warn
+automaticChecks:
+  A002:
+    description: Check selected platform fields
+    severity: info
+    options:
+      paths: [id, version]
+  A021:
+    description: Check selected component fields
+    severity: info
+    options:
+      Const: [title, aux.doi]
+manualChecks: {}
+`;
+
+describe('CLI audit configuration', () => {
+  let directory;
+  beforeEach(() => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'heta-audit-config-'));
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\n');
+    fs.writeFileSync(path.join(directory, 'index.heta'), 'k @Const = 1;');
+  });
+  afterEach(() => fs.removeSync(directory));
+
+  function run(...args) {
+    return spawnSync(process.execPath, [cli, directory, '--skip-updates', '--log-format=json', ...args], {encoding: 'utf8'});
+  }
+
+  it('reads the exact relative or absolute YAML file and leaves normal builds working', () => {
+    const file = path.join(directory, 'custom.yml');
+    fs.writeFileSync(file, validConfig);
+    for (const args of [[], ['--audit-config=custom.yml'], [`--audit-config=${file}`]]) {
+      const result = run(...args);
+      expect(result.status, result.stdout + result.stderr).to.equal(0);
+      if (args.length) {
+        expect(result.stdout).to.include('Reading audit configuration file');
+        expect(result.stdout).to.include('[A002]').and.to.include('[A021]');
+      } else {
+        expect(result.stdout).not.to.include('[A002]').and.not.to.include('[A021]');
+      }
+    }
+    const config = {id: 'example-audit', preflightChecks: {builderVersion: '^0.12.3', missingChecks: 'error', unknownChecks: 'warn'}, automaticChecks: {A002: {description: 'Selected fields', severity: 'info', options: {paths: ['id']}}}, manualChecks: {}};
+    const builder = new Builder({});
+    expect(builder.audit(config)).to.equal(builder);
+    expect(builder.container.defaultLogs.some((event) => event.opt?.auditCode === 'A002')).to.equal(true);
+  });
+
+  it('runs the audit from the platform declaration and supports absolute paths', () => {
+    const file = path.join(directory, 'custom.yml');
+    fs.writeFileSync(file, validConfig);
+    for (const configPath of ['custom.yml', file]) {
+      fs.writeFileSync(path.join(directory, 'platform.yml'), JSON.stringify({id: 'example', auditConfig: configPath}));
+      const result = run();
+      expect(result.status, result.stdout + result.stderr).to.equal(0);
+      expect(result.stdout).to.include('Reading audit configuration file').and.to.include('[A002]').and.to.include('[A021]');
+    }
+  });
+
+  it('lets the CLI override the platform audit configuration', () => {
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nauditConfig: missing.yml\n');
+    fs.writeFileSync(path.join(directory, 'custom.yml'), validConfig);
+    const result = run('--audit-config=custom.yml');
+    expect(result.status, result.stdout + result.stderr).to.equal(0);
+    expect(result.stdout).to.include('Reading audit configuration file "custom.yml"').and.to.include('[A002]');
+    expect(result.stdout).not.to.include('Cannot read audit configuration');
+  });
+
+  it('reports missing or invalid platform audit configuration', () => {
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nauditConfig: missing.yml\n');
+    const missing = run();
+    expect(missing.status, missing.stdout + missing.stderr).to.equal(2);
+    expect(missing.stdout).to.include('Cannot read audit configuration file "missing.yml"');
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nauditConfig: 42\n');
+    const invalid = run();
+    expect(invalid.status, invalid.stdout + invalid.stderr).to.equal(2);
+    const events = fs.readJsonSync(path.join(directory, 'build.log'));
+    expect(events.some((event) => event.opt?.diagnosticCode === 'PLATFORM_DECLARATION_INVALID_PROPERTY_TYPE' && event.opt.path === '/auditConfig')).to.equal(true);
+  });
+
+  it('skips the audit and does not read its configuration when compilation fails', () => {
+    for (const [platform, source] of [
+      ['id: example\noptions:\n  unitsCheck: invalid\n', 'k @Const = 1;'],
+      ['id: example\n', '@@@']
+    ]) {
+      fs.writeFileSync(path.join(directory, 'platform.yml'), platform);
+      fs.writeFileSync(path.join(directory, 'index.heta'), source);
+      const result = run('--audit-config=missing.yml', '--log-mode=always');
+      expect(result.status, result.stdout + result.stderr).to.equal(2);
+      expect(result.stdout).to.include('Audit skipped because of compilation errors.');
+      expect(result.stdout).not.to.include('Reading audit configuration file');
+      expect(result.stdout).not.to.include('Cannot read audit configuration');
+      expect(result.stdout).not.to.include('[A002]');
+      const events = fs.readJsonSync(path.join(directory, 'build.log'));
+      expect(events.some((event) => event.msg === 'Audit skipped because of compilation errors.')).to.equal(true);
+      expect(events.some((event) => event.opt?.auditCode)).to.equal(false);
+    }
+  });
+
+  it('skips a direct Builder audit after an initialization error', () => {
+    const builder = new Builder({id: 'example', options: {unitsCheck: 'invalid'}});
+    expect(builder.audit({id: 'incomplete'})).to.equal(builder);
+    expect(builder.container.defaultLogs.some((event) => event.msg === 'Audit skipped because of compilation errors.')).to.equal(true);
+    expect(builder.container.defaultLogs.some((event) => event.opt?.checkId === 'audit-config-valid')).to.equal(false);
+  });
+
+  it('reports missing files and invalid YAML after building and saves the error', () => {
+    for (const [file, content, message] of [
+      ['missing.yml', null, 'Cannot read audit configuration file'],
+      ['bad.yml', 'id: [', 'Wrong format of audit configuration file']
+    ]) {
+      if (content !== null) fs.writeFileSync(path.join(directory, file), content);
+      const result = run(`--audit-config=${file}`);
+      expect(result.status, result.stdout + result.stderr).to.equal(2);
+      expect(result.stdout).to.include(message).and.to.include(file);
+      expect(result.stdout).to.include('Start exporting to files');
+      expect(result.stdout.indexOf('Start exporting to files')).to.be.lessThan(result.stdout.indexOf(message));
+      expect(fs.readJsonSync(path.join(directory, 'build.log')).at(-1).msg).to.include(message);
+    }
+  });
+
+  it('reports schema errors after building and does not run audits', () => {
+    fs.writeFileSync(path.join(directory, 'invalid.yml'), validConfig + 'extraOption: true\n');
+    const result = run('--audit-config=invalid.yml');
+    expect(result.status, result.stdout + result.stderr).to.equal(2);
+    expect(result.stdout).to.include('unknown property "extraOption"');
+    expect(result.stdout).to.include('Start exporting to files');
+    expect(result.stdout).not.to.include('[A002]');
+    expect(result.stdout.indexOf('Start exporting to files')).to.be.lessThan(result.stdout.indexOf('Invalid audit configuration'));
+    const event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.checkId === 'audit-config-valid' && item.level === 'error');
+    expect(event.opt.checkId).to.equal('audit-config-valid');
+    expect(event.opt.diagnosticCode).to.equal('AUDIT_CONFIG_UNKNOWN_PROPERTY');
+    expect(event.opt.params.additionalProperty).to.equal('extraOption');
+  });
+
+  it('rejects an empty configuration after building', () => {
+    fs.writeFileSync(path.join(directory, 'empty.yml'), '');
+    const result = run('--audit-config=empty.yml');
+    expect(result.status, result.stdout + result.stderr).to.equal(2);
+    expect(result.stdout).to.include('Invalid audit configuration');
+    expect(result.stdout).to.include('Start exporting to files');
+  });
+
+  it('checks the schema when Builder.audit is invoked directly', () => {
+    const builder = new Builder({});
+    expect(builder.logger.hasErrors).to.equal(false);
+    builder.audit({id: 'incomplete'});
+    const errors = builder.container.defaultLogs.filter((event) => event.opt?.checkId === 'audit-config-valid');
+    expect(errors.every((event) => event.level === 'error' && event.opt.diagnosticCode === 'AUDIT_CONFIG_MISSING_PROPERTY')).to.equal(true);
+    expect(errors.map((event) => event.opt.params.missingProperty))
+      .to.include.members(['preflightChecks', 'automaticChecks', 'manualChecks']);
+    expect(builder.container.defaultLogs.some((event) => event.opt?.auditCode === 'A002')).to.equal(false);
+  });
+
+  it('classifies each schema violation in its own diagnostic event', () => {
+    const config = {
+      id: 42,
+      preflightChecks: {builderVersion: '*', missingChecks: 'invalid', unknownChecks: 'warn'},
+      automaticChecks: {}, manualChecks: {}, extraOption: true
+    };
+    const builder = new Builder({}).audit(config);
+    const errors = builder.container.defaultLogs.filter((event) => event.opt?.checkId === 'audit-config-valid');
+    expect(errors.map((event) => event.opt.diagnosticCode)).to.include.members([
+      'AUDIT_CONFIG_UNKNOWN_PROPERTY', 'AUDIT_CONFIG_INVALID_PROPERTY_TYPE', 'AUDIT_CONFIG_INVALID_VALUE'
+    ]);
+    expect(errors.find((event) => event.opt.keyword === 'enum').opt.path).to.equal('/preflightChecks/missingChecks');
+    expect(errors.every((event) => event.opt.params && event.opt.keyword)).to.equal(true);
+  });
+
+  it('uses configured fields, classes and descriptions in audit events', () => {
+    fs.writeFileSync(path.join(directory, 'custom.yml'), validConfig);
+    const result = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(result.status, result.stdout + result.stderr).to.equal(0);
+    const events = fs.readJsonSync(path.join(directory, 'build.log'));
+    const a002 = events.find((event) => event.opt?.auditCode === 'A002');
+    const a021 = events.find((event) => event.opt?.auditCode === 'A021');
+    expect(a002.msg).to.include('Check selected platform fields');
+    expect(a002.opt.list).to.deep.equal(['version']);
+    expect(a021.msg).to.include('Check selected component fields');
+    const constants = a021.opt.list.find((item) => item.space === 'nameless').Const;
+    expect(constants).to.deep.equal({title: ['k'], 'aux.doi': ['k']});
+  });
+
+  it('runs A003 with the configured version formats', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A003:
+    description: Version format
+    severity: warn
+    options:
+      formats: [date, date-revision]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 2024-02-29-2\n');
+    const passed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A003');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt).to.include({status: 'pass', version: '2024-02-29-2'});
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 2023-02-29-x\n');
+    const failed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A003');
+    expect(event).to.include({level: 'warn'});
+    expect(event.opt).to.include({status: 'fail', version: '2023-02-29-x'});
+  });
+
+  it('runs A004 using the effective unitsCheck setting', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A004:
+    description: Unit consistency checking must be enabled
+    severity: error
+    options: {}
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const disabled = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(disabled.status, disabled.stdout + disabled.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A004');
+    expect(event.level).to.equal('error');
+    expect(event.opt).to.include({status: 'fail', unitsCheck: false});
+
+    const enabled = run('--audit-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(enabled.status, enabled.stdout + enabled.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A004');
+    expect(event.level).to.equal('info');
+    expect(event.opt).to.include({status: 'pass', unitsCheck: true});
+  });
+
+  it('reports A008 as skipped, failed or passed according to unit-check diagnostics', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A008:
+    description: Model time units must be explicitly defined
+    severity: error
+    options: {}
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const skipped = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(skipped.status, skipped.stdout + skipped.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('skipped');
+    expect(event.opt.summary).to.include('unitsCheck is disabled');
+
+    const failed = run('--audit-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event.level).to.equal('error');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.list).to.deep.include({space: 'nameless', id: 't', path: 'units'});
+
+    fs.writeFileSync(path.join(directory, 'index.heta'), 't {units: second}; k @Const = 1;');
+    const passed = run('--audit-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event.level).to.equal('info');
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('runs A005 against all configured compiler versions', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A005:
+    description: Required compiler versions
+    severity: error
+    options:
+      versions: ["0.0.0", "1.0.0"]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: ">=0.0.1"\n');
+    const failed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.level).to.equal('error');
+    expect(event.opt).to.include({status: 'fail', builderVersion: '>=0.0.1'});
+    expect(event.opt.list).to.deep.equal(['0.0.0']);
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: "*"\n');
+    const wildcard = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(wildcard.status, wildcard.stdout + wildcard.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.summary).to.include('must not be "*"');
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: ">=0.0.0"\n');
+    const passed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.level).to.equal('info');
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('uses the effective export configuration for A006, including CLI overrides', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A006:
+    description: Required export formats
+    severity: error
+    options:
+      formats: [json, YAML]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nexport:\n  - format: JSON\n  - format: yaml\n');
+    const passed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A006');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('pass');
+
+    const failed = run('--audit-config=custom.yml', '--export=JSON', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A006');
+    expect(event.level).to.equal('error');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.list).to.deep.equal(['YAML']);
+  });
+
+  it('checks required non-empty project files through the CLI read handler', () => {
+    const config = validConfig.replace('automaticChecks:\n', `automaticChecks:
+  A001:
+    description: Required non-empty project files
+    severity: error
+    options:
+      files:
+        - [platform.yml, platform.json]
+        - AUDIT.md
+        - [README.md, README.txt]
+`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'AUDIT.md'), ' \n');
+    fs.writeFileSync(path.join(directory, 'README.txt'), 'Project description');
+    const failed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A001');
+    expect(event.level).to.equal('error');
+    expect(event.opt.list).to.deep.equal([{alternatives: [{file: 'AUDIT.md', reason: 'empty'}]}]);
+
+    fs.writeFileSync(path.join(directory, 'AUDIT.md'), 'Audit notes');
+    const passed = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A001');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('checks nested paths in platform metadata', () => {
+    const config = {
+      id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+      automaticChecks: {A002: {description: 'Paths', severity: 'info', options: {paths: ['repository.url', 'repository.missing', 'options.absent.value', 'contributors[0]']}}},
+      manualChecks: {}
+    };
+    const builder = new Builder({repository: {url: 'https://example.org'}, contributors: ['author']}).audit(config);
+    const event = builder.container.defaultLogs.find((item) => item.opt?.auditCode === 'A002');
+    expect(event.opt.list).to.deep.equal(['repository.missing', 'options.absent.value']);
+  });
+
+  it('applies severity only to failed audit results', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
+    for (const [severity, level] of [['info', 'info'], ['warn', 'warn'], ['error', 'error']]) {
+      for (const id of ['A002', 'A021']) {
+        const builder = new Builder({id: 'example'});
+        builder.container.load({id: 'k', class: 'Const'});
+        const options = id === 'A002' ? {paths: ['version']} : {Const: ['title']};
+        builder.audit({...base, automaticChecks: {[id]: {description: 'test', severity, options}}});
+        const event = builder.container.defaultLogs.find((item) => item.opt?.auditCode === id);
+        expect(event?.level, `${id} ${severity}`).to.equal(level);
+        if (event) expect(event.opt.status).to.equal('fail');
+        expect(builder.logger.hasErrors).to.equal(severity === 'error');
+
+        const passed = new Builder({id: 'example'});
+        const passedOptions = id === 'A002' ? {paths: ['id']} : {TimeSwitcher: ['title']};
+        passed.audit({...base, automaticChecks: {[id]: {description: 'test', severity, options: passedOptions}}});
+        const passEvent = passed.container.defaultLogs.find((item) => item.opt?.auditCode === id);
+        expect(passEvent.level, `${id} ${severity} pass`).to.equal('info');
+        expect(passEvent.opt.status).to.equal('pass');
+      }
+    }
+  });
+
+  it('reports ignored checks as skipped without running them or validating their options', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
+    const builder = new Builder({id: 'example'}).audit({...base, automaticChecks: {
+      A002: {severity: 'ignore', options: {}},
+      A021: {severity: 'ignore', options: {UnknownClass: ['title']}}
+    }});
+    expect(builder.logger.hasErrors).to.equal(false);
+    const skipped = builder.container.defaultLogs.filter((event) => event.opt?.auditCode);
+    expect(skipped.map(({level, opt}) => [level, opt.auditCode, opt.status])).to.deep.equal([
+      ['info', 'A002', 'skipped'], ['info', 'A021', 'skipped']
+    ]);
+    expect(skipped[0].msg).to.equal('[A002]: SKIPPED');
+    expect(skipped[0].opt.summary).to.equal('');
+    const passed = new Builder({id: 'example'}).audit({...base, automaticChecks: {
+      A002: {description: 'Selected fields', severity: 'ignore', options: {paths: ['id']}},
+      A021: {severity: 'ignore', options: {TimeSwitcher: ['title']}}
+    }});
+    expect(passed.container.defaultLogs.filter((event) => event.opt?.status === 'skipped')).to.have.lengthOf(2);
+    expect(passed.container.defaultLogs.find((event) => event.opt?.auditCode === 'A002').msg)
+      .to.equal('[A002] Selected fields: SKIPPED');
+  });
+
+  it('includes audit errors in the command result', () => {
+    const config = validConfig.replace('description: Check selected platform fields\n    severity: info', 'description: Check selected platform fields\n    severity: error');
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const result = run('--audit-config=custom.yml', '--log-mode=always');
+    expect(result.status, result.stdout + result.stderr).to.equal(2);
+    expect(result.stdout).to.include('Compilation finished with SUCCESS!');
+    expect(result.stdout).to.include('Audit finished with ERRORS!');
+    const event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A002');
+    expect(event.level).to.equal('error');
+    expect(event.opt.status).to.equal('fail');
+    const filtered = run('--audit-config=custom.yml', '--log-level=crit', '--log-mode=always');
+    expect(filtered.status, filtered.stdout + filtered.stderr).to.equal(2);
+  });
+
+  it('rejects unknown A021 classes as invalid check options', () => {
+    const config = validConfig.replace('Const: [title, aux.doi]', 'TypoClass: [title]');
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const result = run('--audit-config=custom.yml');
+    expect(result.status, result.stdout + result.stderr).to.equal(2);
+    expect(result.stdout).to.include('Unknown class "TypoClass"');
+    const event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.diagnosticCode === 'AUDIT_CHECK_INVALID_OPTIONS');
+    expect(event.opt).to.include({auditCode: 'A021', path: 'options.TypoClass', className: 'TypoClass'});
+    const builder = new Builder({});
+    const invalidConfig = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}, automaticChecks: {A021: {severity: 'info', options: {TypoClass: ['title']}}}};
+    expect(() => builder.audit(invalidConfig)).to.throw(HetaLevelError, 'TypoClass');
+  });
+
+  it('accepts registered classes even when the model has no instances', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
+    const builder = new Builder({}).audit({...base, automaticChecks: {A021: {description: 'test', severity: 'info', options: {TimeSwitcher: ['title']}}}});
+    const event = builder.container.defaultLogs.find((item) => item.opt?.auditCode === 'A021');
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('reports invalid options for both implemented checks', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
+    const cases = [
+      ['A002', {}, 'options.paths'],
+      ['A002', {paths: []}, 'options.paths'],
+      ['A002', {paths: 'id'}, 'options.paths'],
+      ['A002', {paths: ['']}, 'options.paths[0]'],
+      ['A002', {paths: ['bad path']}, 'options.paths[0]'],
+      ['A002', {paths: ['id'], extra: true}, 'options.extra'],
+      ['A021', {Const: 'title'}, 'options.Const'],
+      ['A021', {Const: [42]}, 'options.Const[0]'],
+      ['A021', {Const: ['a..b']}, 'options.Const[0]'],
+      ['A021', {Const: ['bad path']}, 'options.Const[0]']
+    ];
+    for (const [id, options, path] of cases) {
+      const builder = new Builder({});
+      let thrown;
+      try {
+        builder.audit({...base, automaticChecks: {[id]: {description: 'test', severity: 'info', options}}});
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown, `${id} ${path}`).to.be.instanceOf(HetaLevelError);
+      expect(thrown.opt).to.include({diagnosticCode: 'AUDIT_CHECK_INVALID_OPTIONS', auditCode: id, path});
+      expect(thrown.message).to.include(`Invalid options for check ${id}:`).and.not.to.include(`[${id}]`);
+      expect(thrown.message).to.include(path);
+    }
+  });
+
+  it('explains invalid option types and allowed policy values', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'invalid', unknownChecks: 'warn'}, automaticChecks: {}, manualChecks: {}};
+    const builder = new Builder({}).audit(base);
+    const event = builder.container.defaultLogs.find((item) => item.opt?.keyword === 'enum');
+    expect(event.msg).to.include('/preflightChecks/missingChecks').and.to.include('ignore, info, warn, error');
+    const validBase = {...base, preflightChecks: {...base.preflightChecks, missingChecks: 'error'}};
+    expect(() => new Builder({}).audit({...validBase, automaticChecks: {A002: {severity: 'info', options: {paths: 'id'}}}}))
+      .to.throw(HetaLevelError, 'must be array; got string');
+  });
+
+  it('does not run absent checks and checks only the type of options', () => {
+    const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
+    const builder = new Builder({}).audit({...base, automaticChecks: {}});
+    expect(builder.container.defaultLogs.some((event) => event.opt?.auditCode)).to.equal(false);
+    expect(validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: {Const: 'title', custom: 42}}}})).to.deep.equal([]);
+    const invalid = validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: 'invalid'}}});
+    expect(invalid.some((error) => error.diagnosticCode === 'AUDIT_CONFIG_INVALID_PROPERTY_TYPE' && error.path === '/automaticChecks/A021/options')).to.equal(true);
+    const missingOptions = new Builder({}).audit({...base, automaticChecks: {A003: {description: 'test', severity: 'info'}}});
+    expect(missingOptions.container.defaultLogs.some((event) =>
+      event.opt?.diagnosticCode === 'AUDIT_CONFIG_MISSING_PROPERTY' &&
+      event.opt.path === '/automaticChecks/A003' && event.opt.params.missingProperty === 'options'
+    )).to.equal(true);
+    const missingSeverity = new Builder({}).audit({...base, automaticChecks: {A002: {options: {paths: ['id']}}}});
+    expect(missingSeverity.container.defaultLogs.some((event) =>
+      event.opt?.diagnosticCode === 'AUDIT_CONFIG_MISSING_PROPERTY' &&
+      event.opt.path === '/automaticChecks/A002' && event.opt.params.missingProperty === 'severity'
+    )).to.equal(true);
+  });
+
+});

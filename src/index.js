@@ -13,11 +13,11 @@ const {
 
 const { Logger, Transport, StdoutTransport, StringTransport, JSONTransport } = require('./logger');
 
-const runLinter = require('./linter/run');
+const runAudit = require('./audit/run');
 
 Builder._templates = require('./templates').templates;
-Builder.prototype.lint = function(lintConfig) {
-  runLinter(this, lintConfig);
+Builder.prototype.audit = function(auditConfig) {
+  runAudit(this, auditConfig);
   return this;
 };
 

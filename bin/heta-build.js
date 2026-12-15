@@ -47,7 +47,7 @@ program
   .option('-e, --export <formats>', 'export formats: "JSON,XLSX" or "{format:JSON},{format:XLSX,omitRows:3}"')
   // cli level
   .option('-d, --declaration <filepath>', 'declaration file name without extension to search throught extensions: ["", ".json", ".yml"]')
-  .option('--linter-config <filepath>', 'Read linter configuration from the specified YAML file.')
+  .option('--audit-config <filepath>', 'Read audit configuration from the specified YAML file.')
   .option('--skip-updates', 'Skip checking newer version of heta-compiler.') // checking newer version of heta-compiler
   .option('--log-level <debug|info|warn|error|crit>', 'Set minimum log level for console and log file.', 'info')
   .option('-L, --log-mode <never|error|always>', 'When to create log file.', 'error')
@@ -135,7 +135,7 @@ async function main() {
   cliOptions.source !== undefined && (declaration.importModule.source = cliOptions.source);
   cliOptions.type !== undefined && (declaration.importModule.type = cliOptions.type);
   cliOptions.export !== undefined && (declaration.export = exportItems);
-  cliOptions.linterConfig !== undefined && (declaration.linterConfig = cliOptions.linterConfig);
+  cliOptions.auditConfig !== undefined && (declaration.auditConfig = cliOptions.auditConfig);
 
   // 3. run builder (set declaration defaults internally)
   let builder = new Builder(
@@ -151,26 +151,26 @@ async function main() {
     logger.info('Compilation finished with SUCCESS!', {});
   }
 
-  if (typeof declaration.linterConfig === 'string' && declaration.linterConfig.length > 0) {
+  if (typeof declaration.auditConfig === 'string' && declaration.auditConfig.length > 0) {
     if (builder.logger.hasErrors) {
       logger.warn('Audit skipped because of compilation errors.');
       return builder;
     }
-    const configFile = declaration.linterConfig;
-    logger.info(`Reading linter configuration file "${configFile}"...`);
+    const configFile = declaration.auditConfig;
+    logger.info(`Reading audit configuration file "${configFile}"...`);
     let configText;
     try {
       configText = fs.readFileSync(configFile, 'utf8');
     } catch (error) {
-      throw new CLILevelError(`Cannot read linter configuration file "${configFile}": ${error.message}`);
+      throw new CLILevelError(`Cannot read audit configuration file "${configFile}": ${error.message}`);
     }
     try {
-      var lintConfig = YAML.load(configText);
+      var auditConfig = YAML.load(configText);
     } catch (error) {
-      throw new CLILevelError(`Wrong format of linter configuration file "${configFile}": ${error.message}`);
+      throw new CLILevelError(`Wrong format of audit configuration file "${configFile}": ${error.message}`);
     }
 
-    builder.lint(lintConfig);
+    builder.audit(auditConfig);
 
     if (builder.container.hetaErrors().length > 0) {
       logger.error('Audit finished with ERRORS!', {});
