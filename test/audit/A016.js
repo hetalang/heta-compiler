@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 function audit(allowedCases) {
@@ -12,12 +13,12 @@ function audit(allowedCases) {
   ];
   const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
     () => JSON.stringify(source)).run();
-  builder.audit({
+  builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
     automaticChecks: {A016: {description: 'Numeric literals', severity: 'warn', options: {allowedCases}}},
     manualChecks: {}
-  });
+  }));
   return builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A016');
 }
 

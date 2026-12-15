@@ -46,7 +46,7 @@ There are properties in the declaration file which do not change the compilation
 | private | boolean ||| Set true if a platform must not be shared in public repositories. *Annotation element.* |
 | contributors | string[] ||| Array of authors and contributors. Please follow the format "Albert Einstein <albert.einstein@gmail.com> (https://einstein.org/cv)" *Annotation element.* |
 | builderVersion | string ||| The required version of Heta compiler which should compile the code. This prevents running the old compiler for the updated QSP platforms. The string must follow the rules of [semantic versioning](https://docs.npmjs.com/about-semantic-versioning). See also [semantic versioning calculator](https://semver.npmjs.com/). |
-| auditConfig | string | --audit-config | | Exact path to the YAML audit configuration. Relative paths are resolved from the project directory; absolute paths are also supported. When set, the CLI runs the configured audit after compilation and export. |
+| auditConfig | string | --audit --audit-config | | Exact path to the YAML configuration used when `--audit` is set. Relative paths are resolved from the project directory. Absolute paths are also supported. |
 | importModule | object | | {} | Container for the description of index module. |
 | importModule.source | string | --source | index.heta | Path to index heta module. Absolute and relative filepaths are applicable. Example: "src/table.xlsx" |
 | importModule.type | string | --type | heta | Type of source file. This option sets the type of module which will be applied for parsing. Available values: heta/xlsx/json/yaml/sbml. |
@@ -57,13 +57,22 @@ There are properties in the declaration file which do not change the compilation
 | options.metaDir | string | --meta-dir | meta | If `options.debug` is set as `true` this option changes the target directory for meta files. |
 | export | object[] | -e, --export | `[]` | List of export formats to run separated by colon. Each component includes `format` option and optional settings. See more details in [export-formats](./export-formats.md). |
 
-To run an audit without repeating the command-line option, add the configuration path to `platform.yml`:
+To run an audit without repeating the configuration path on the command line, add it to `platform.yml`:
 
 ```yaml
 auditConfig: audit.yml
 ```
 
-The CLI reads this file after compilation and export. `--audit-config` overrides the path in the platform declaration; if neither is specified, the CLI does not run the audit.
+The CLI runs an audit only with `--audit`. It reads the configured file after compilation and export. Use `heta build --audit --audit-config=custom.yml` to override the path. With `heta build --audit` and no configured path, the CLI uses the built-in audit profile.
+
+The file may contain only the settings to override. A rule entry replaces the entire entry for that ID, including its options. Rules omitted from the file keep their settings from [the built-in audit profile](../src/audit/default-config.json). Use `severity: ignore` and `options: {}` to disable a rule. The built-in profile disables network checks by default. In the Node.js API, `builder.audit()` uses the built-in profile.
+
+```yaml
+automaticChecks:
+  A004:
+    severity: warn
+    options: {}
+```
 
 For an SBML module included from Heta code, `#include {source: model.xml, type: sbml, useCSwitcher: true};` imports events as `CSwitcher` with numeric triggers. The default is `DSwitcher`; `==` and `!=` triggers cannot be converted to `CSwitcher`.
 

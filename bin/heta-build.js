@@ -47,7 +47,8 @@ program
   .option('-e, --export <formats>', 'export formats: "JSON,XLSX" or "{format:JSON},{format:XLSX,omitRows:3}"')
   // cli level
   .option('-d, --declaration <filepath>', 'declaration file name without extension to search throught extensions: ["", ".json", ".yml"]')
-  .option('--audit-config <filepath>', 'Read audit configuration from the specified YAML file.')
+  .option('--audit', 'Run the model audit after compilation and export.')
+  .option('--audit-config <filepath>', 'Set the YAML configuration path used by --audit.')
   .option('--skip-updates', 'Skip checking newer version of heta-compiler.') // checking newer version of heta-compiler
   .option('--log-level <debug|info|warn|error|crit>', 'Set minimum log level for console and log file.', 'info')
   .option('-L, --log-mode <never|error|always>', 'When to create log file.', 'error')
@@ -151,23 +152,26 @@ async function main() {
     logger.info('Compilation finished with SUCCESS!', {});
   }
 
-  if (typeof declaration.auditConfig === 'string' && declaration.auditConfig.length > 0) {
+  const configFile = declaration.auditConfig;
+  if (cliOptions.audit) {
     if (builder.logger.hasErrors) {
       logger.warn('Audit skipped because of compilation errors.');
       return builder;
     }
-    const configFile = declaration.auditConfig;
-    logger.info(`Reading audit configuration file "${configFile}"...`);
-    let configText;
-    try {
-      configText = fs.readFileSync(configFile, 'utf8');
-    } catch (error) {
-      throw new CLILevelError(`Cannot read audit configuration file "${configFile}": ${error.message}`);
-    }
-    try {
-      var auditConfig = YAML.load(configText);
-    } catch (error) {
-      throw new CLILevelError(`Wrong format of audit configuration file "${configFile}": ${error.message}`);
+    let auditConfig;
+    if (typeof configFile === 'string') {
+      logger.info(`Reading audit configuration file "${configFile}"...`);
+      let configText;
+      try {
+        configText = fs.readFileSync(configFile, 'utf8');
+      } catch (error) {
+        throw new CLILevelError(`Cannot read audit configuration file "${configFile}": ${error.message}`);
+      }
+      try {
+        auditConfig = YAML.load(configText) ?? null;
+      } catch (error) {
+        throw new CLILevelError(`Wrong format of audit configuration file "${configFile}": ${error.message}`);
+      }
     }
 
     builder.audit(auditConfig);

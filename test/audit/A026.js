@@ -1,17 +1,18 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 function audit(source, options = {}) {
   const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
     () => JSON.stringify(source)).run();
   expect(builder.container.hetaErrors()).to.be.empty;
-  builder.audit({
+  builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
     automaticChecks: {A026: {description: 'Namespaces must not be empty', severity: 'warn', options}},
     manualChecks: {}
-  });
+  }));
   return builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A026');
 }
 

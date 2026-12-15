@@ -1,0 +1,344 @@
+{
+  "id": "heta-default-audit",
+  "description": "Default Heta model audit settings",
+  "preflightChecks": {
+    "builderVersion": "*",
+    "unknownChecks": "warn"
+  },
+  "automaticChecks": {
+    "A001": {
+      "description": "Required non-empty project files",
+      "severity": "error",
+      "options": {
+        "files": [
+          [
+            "platform.yml",
+            "platform.json"
+          ],
+          "AUDIT.md",
+          [
+            "README.md",
+            "README.txt"
+          ]
+        ]
+      }
+    },
+    "A002": {
+      "description": "Required platform metadata fields",
+      "severity": "warn",
+      "options": {
+        "paths": [
+          "id",
+          "version",
+          "contributors",
+          "builderVersion",
+          "export"
+        ]
+      }
+    },
+    "A003": {
+      "description": "Valid platform version format",
+      "severity": "error",
+      "options": {
+        "formats": [
+          "semver",
+          "date",
+          "date-revision"
+        ]
+      }
+    },
+    "A004": {
+      "description": "Unit consistency checking must be enabled",
+      "severity": "error",
+      "options": {}
+    },
+    "A005": {
+      "description": "Platform must support required Heta Compiler versions",
+      "severity": "error",
+      "options": {
+        "versions": [
+          "0.12.4"
+        ]
+      }
+    },
+    "A006": {
+      "description": "Required model export formats",
+      "severity": "error",
+      "options": {
+        "formats": [
+          "dynms",
+          "canonical",
+          "XLSX"
+        ]
+      }
+    },
+    "A007": {
+      "description": "Components must not be implicitly replaced",
+      "severity": "warn",
+      "options": {}
+    },
+    "A008": {
+      "description": "Model time units must be explicitly defined",
+      "severity": "error",
+      "options": {}
+    },
+    "A009": {
+      "description": "Model source files must be located in a single directory",
+      "severity": "error",
+      "options": {
+        "allowedSourceDirs": [
+          "src",
+          "model"
+        ]
+      }
+    },
+    "A011": {
+      "description": "All URLs in model annotations must be accessible",
+      "severity": "ignore",
+      "options": {
+        "paths": [
+          "notes",
+          "aux"
+        ],
+        "timeout": 5000
+      }
+    },
+    "A012": {
+      "description": "Mathematical expressions must not contain explicit domain errors",
+      "severity": "warn",
+      "options": {
+        "checks": [
+          "division-by-zero",
+          "negative-square-root",
+          "logarithm-domain",
+          "invalid-power"
+        ]
+      }
+    },
+    "A013": {
+      "description": "All model components must have valid and consistent units",
+      "severity": "error",
+      "options": {}
+    },
+    "A014": {
+      "description": "All model components must have valid unit terms",
+      "severity": "error",
+      "options": {}
+    },
+    "A016": {
+      "description": "No hardcoded numeric constants in mathematical expressions",
+      "severity": "info",
+      "options": {
+        "allowedCases": [
+          "exponents",
+          "initialValues"
+        ]
+      }
+    },
+    "A017": {
+      "description": "Reaction modifiers should belong to compartments involved in the reaction",
+      "severity": "warn",
+      "options": {}
+    },
+    "A018": {
+      "description": "DOI references must be valid and resolvable",
+      "severity": "ignore",
+      "options": {
+        "path": "aux.doi",
+        "timeout": 5000
+      }
+    },
+    "A019": {
+      "description": "PMID references must be valid and resolvable",
+      "severity": "ignore",
+      "options": {
+        "path": "aux.pmid",
+        "timeout": 5000
+      }
+    },
+    "A020": {
+      "description": "Source method follows vocabulary",
+      "severity": "error",
+      "options": {
+        "path": "aux.method",
+        "allowedValues": [
+          "taken",
+          "fitted",
+          "assumed"
+        ]
+      }
+    },
+    "A021": {
+      "description": "Required fields for model components",
+      "severity": "warn",
+      "options": {
+        "Const": [
+          "title",
+          "notes",
+          "aux.doi",
+          "aux.method"
+        ],
+        "Species": [
+          "title",
+          "notes"
+        ],
+        "Compartment": [
+          "title",
+          "notes"
+        ],
+        "Reaction": [
+          "title",
+          "notes"
+        ],
+        "Record": [
+          "title",
+          "notes"
+        ],
+        "Process": [
+          "title",
+          "notes"
+        ]
+      }
+    },
+    "A022": {
+      "description": "Limit mathematical expression dependency depth",
+      "severity": "warn",
+      "options": {
+        "maxDepth": 5
+      }
+    },
+    "A023": {
+      "description": "Identifiers must be unique within their scope regardless of letter case",
+      "severity": "warn",
+      "options": {
+        "checkComponents": true,
+        "checkNamespaces": true,
+        "checkFunctions": true,
+        "checkFunctionArguments": true,
+        "checkUnits": false
+      }
+    },
+    "A024": {
+      "description": "Identifiers must not conflict between components, units and functions",
+      "severity": "warn",
+      "options": {}
+    },
+    "A025": {
+      "description": "Prefer equivalent built-in Heta units",
+      "severity": "ignore",
+      "options": {}
+    },
+    "A026": {
+      "description": "Namespaces must not be empty",
+      "severity": "warn",
+      "options": {
+        "checkNameless": false
+      }
+    },
+    "A027": {
+      "description": "All constants must be used in model expressions or configurations",
+      "severity": "warn",
+      "options": {}
+    },
+    "A028": {
+      "description": "Species must participate in at least one reaction",
+      "severity": "info",
+      "options": {}
+    },
+    "A029": {
+      "description": "Constants must have non-negative values",
+      "severity": "warn",
+      "options": {}
+    },
+    "A031": {
+      "description": "All records must be used in model expressions or configurations",
+      "severity": "info",
+      "options": {}
+    },
+    "A032": {
+      "description": "All switchers must be used in model assignments",
+      "severity": "warn",
+      "options": {}
+    },
+    "A033": {
+      "description": "All assignment scopes must reference declared switchers",
+      "severity": "error",
+      "options": {}
+    },
+    "A034": {
+      "description": "All processes and reactions must affect at least one model component",
+      "severity": "warn",
+      "options": {}
+    },
+    "A035": {
+      "description": "Model identifiers must not use forbidden names",
+      "severity": "error",
+      "options": {
+        "identifiers": [
+          "temp",
+          "test",
+          "dummy",
+          "xxx"
+        ]
+      }
+    },
+    "A036": {
+      "description": "Model identifiers must follow naming conventions",
+      "severity": "warn",
+      "options": {
+        "pattern": "^[a-zA-Z](?:[a-zA-Z0-9_]*[a-zA-Z0-9])?$"
+      }
+    }
+  },
+  "manualChecks": {
+    "M001": {
+      "description": "Species grouped by compartments",
+      "enabled": true,
+      "questions": [
+        "Are all species assigned to biologically appropriate compartments?",
+        "Are there any missing or unexpected species?"
+      ]
+    },
+    "M002": {
+      "description": "Reaction modifiers and their compartments",
+      "enabled": true,
+      "questions": [
+        "Are all reaction modifiers biologically justified?",
+        "Are the compartments of the modifiers consistent with the reaction mechanisms?"
+      ]
+    },
+    "M003": {
+      "description": "Component dependency chains",
+      "enabled": true,
+      "questions": [
+        "Are the dependencies between model components logically correct?",
+        "Are there any unexpected or unnecessarily complex dependency chains?"
+      ]
+    },
+    "M004": {
+      "description": "Constants grouped by source method",
+      "enabled": true,
+      "questions": [
+        "Are the parameter source methods correctly specified?",
+        "Are assumed parameter values adequately justified?",
+        "Are references provided for parameters taken from literature?"
+      ]
+    },
+    "M005": {
+      "description": "Model units summary",
+      "enabled": true,
+      "questions": [
+        "Are the units consistent with the biological meaning of the model components?",
+        "Are there any suspicious or unexpected units?"
+      ]
+    },
+    "M006": {
+      "description": "Model structure summary by namespaces and component classes",
+      "enabled": true,
+      "questions": [
+        "Is the model structure logically organized?",
+        "Are there any unexpected or misplaced components?"
+      ]
+    }
+  }
+}

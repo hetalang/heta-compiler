@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
@@ -27,12 +28,12 @@ describe('Audit public API', () => {
     const builder = new Builder({id: 'example', importModule: {source: 'model.json', type: 'json'}},
       () => '[{"id":"k","class":"Const","num":1}]').run();
     expect(builder.logger.hasErrors).to.equal(false);
-    expect(builder.audit({
+    expect(builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+      preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
       automaticChecks: {A002: {severity: 'error', options: {paths: ['id']}}},
       manualChecks: {}
-    })).to.equal(builder);
+    }))).to.equal(builder);
     expect(builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A002')?.opt.status).to.equal('pass');
   });
 });

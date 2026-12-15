@@ -1,6 +1,7 @@
 /* global describe, it */
 const path = require('path');
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 const HetaLevelError = require('../../src/heta-level-error');
 
@@ -12,12 +13,12 @@ function audit(source, files = {}, options = {allowedSourceDirs: ['src', 'model'
     return files[key] || '[]';
   }).run();
   const check = {description: 'Single source directory', severity: 'warn', options};
-  builder.audit({
+  builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
     automaticChecks: {A009: check},
     manualChecks: {}
-  });
+  }));
   const event = builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A009');
   return {event, reads};
 }

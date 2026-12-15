@@ -5,7 +5,6 @@ description: Standard rules for QSP model code audit
 
 preflightChecks:
   builderVersion: "0.12.3"
-  missingChecks: error   # ignore, info, warn, error
   unknownChecks: warn # ignore, info, warn, error
 
 automaticChecks:

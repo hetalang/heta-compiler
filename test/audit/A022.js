@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 function audit(maxDepth) {
@@ -12,12 +13,12 @@ function audit(maxDepth) {
   const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
     () => JSON.stringify(source)).run();
   expect(builder.container.hetaErrors()).to.be.empty;
-  builder.audit({
+  builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
     automaticChecks: {A022: {description: 'Limit dependency depth', severity: 'warn', options: {maxDepth}}},
     manualChecks: {}
-  });
+  }));
   return builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A022');
 }
 

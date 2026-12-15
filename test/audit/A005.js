@@ -1,19 +1,20 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 const HetaLevelError = require('../../src/heta-level-error');
 
 const base = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+  preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
   manualChecks: {}
 };
 
 function run(range, versions, severity = 'warn') {
   const builder = new Builder(range === undefined ? {} : {builderVersion: range});
-  builder.audit({...base, automaticChecks: {A005: {
+  builder.audit(isolatedConfig({...base, automaticChecks: {A005: {
     description: 'Platform must support required Heta Compiler versions', severity, options: {versions}
-  }}});
+  }}}));
   return builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A005');
 }
 
@@ -50,7 +51,7 @@ describe('A005 required compiler versions', () => {
   it('keeps wildcard valid for compilation and A002', () => {
     const builder = new Builder({builderVersion: '*'});
     expect(builder.logger.hasErrors).to.equal(false);
-    builder.audit({...base, automaticChecks: {A002: {severity: 'error', options: {paths: ['builderVersion']}}}});
+    builder.audit(isolatedConfig({...base, automaticChecks: {A002: {severity: 'error', options: {paths: ['builderVersion']}}}}));
     const event = builder.container.defaultLogs.find((entry) => entry.opt?.auditCode === 'A002');
     expect(event.opt.status).to.equal('pass');
   });
@@ -66,13 +67,13 @@ describe('A005 required compiler versions', () => {
 
   it('rejects invalid check settings with the common diagnostic code', () => {
     for (const options of [{}, {versions: []}, {versions: '0.12.4'}, {versions: [4]}, {versions: ['^0.12.4']}, {versions: ['not-a-version']}, {versions: ['0.12.4'], extra: true}]) {
-      expect(() => new Builder({}).audit({...base, automaticChecks: {A005: {severity: 'info', options}}}))
+      expect(() => new Builder({}).audit(isolatedConfig({...base, automaticChecks: {A005: {severity: 'info', options}}})))
         .to.throw(HetaLevelError).with.property('opt').that.includes({diagnosticCode: 'AUDIT_CHECK_INVALID_OPTIONS', auditCode: 'A005'});
     }
   });
 
   it('does not execute or validate an ignored check', () => {
-    const builder = new Builder({}).audit({...base, automaticChecks: {A005: {severity: 'ignore', options: {}}}});
+    const builder = new Builder({}).audit(isolatedConfig({...base, automaticChecks: {A005: {severity: 'ignore', options: {}}}}));
     expect(builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A005')?.opt.status)
       .to.equal('skipped');
   });

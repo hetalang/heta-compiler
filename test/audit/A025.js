@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 describe('A025 equivalent built-in units', () => {
@@ -14,12 +15,12 @@ describe('A025 equivalent built-in units', () => {
     const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
       () => JSON.stringify(source)).run();
     expect(builder.container.hetaErrors()).to.be.empty;
-    builder.audit({
+    builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+      preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
       automaticChecks: {A025: {description: 'Prefer built-in units', severity: 'warn', options: {}}},
       manualChecks: {}
-    });
+    }));
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A025');
     expect(event.level).to.equal('warn');
     expect(event.opt.status).to.equal('fail');

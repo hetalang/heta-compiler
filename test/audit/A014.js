@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 function audit(unitsCheck, units) {
@@ -8,12 +9,12 @@ function audit(unitsCheck, units) {
     importModule: {source: 'model.json', type: 'json'}
   }, () => JSON.stringify([{id: 'otherTime', class: 'TimeScale', units}])).run();
 
-  builder.audit({
+  builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
     automaticChecks: {A014: {description: 'Valid unit terms', severity: 'warn', options: {}}},
     manualChecks: {}
-  });
+  }));
   return builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A014');
 }
 

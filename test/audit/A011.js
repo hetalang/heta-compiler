@@ -1,11 +1,12 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const childProcess = require('node:child_process');
 const { Builder } = require('../../src');
 
 const config = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+  preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
   automaticChecks: {A011: {description: 'Accessible links', severity: 'warn', options: {
     paths: ['notes', 'aux', 'aux.references'], timeout: 1250
   }}},
@@ -42,7 +43,7 @@ describe('A011 accessible component URLs', () => {
     };
     try {
       const builder = build();
-      expect(builder.audit(config)).to.equal(builder);
+      expect(builder.audit(isolatedConfig(config))).to.equal(builder);
       expect(result(builder).level).to.equal('warn');
       expect(result(builder).opt.list).to.deep.equal([{
         url: 'https://example.test/missing',
@@ -60,7 +61,7 @@ describe('A011 accessible component URLs', () => {
   it('rejects invalid timeouts', () => {
     const settings = config.automaticChecks.A011;
     const invalid = {...settings, options: {...settings.options, timeout: 0}};
-    expect(() => build().audit({...config, automaticChecks: {A011: invalid}}))
+    expect(() => build().audit(isolatedConfig({...config, automaticChecks: {A011: invalid}})))
       .to.throw('options.timeout');
   });
 });

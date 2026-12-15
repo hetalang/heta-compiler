@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const childProcess = require('node:child_process');
 const { Builder } = require('../../src');
 
@@ -21,12 +22,12 @@ describe('A019 PMID identifiers', () => {
       return {status: 0, stdout: JSON.stringify([[request.urls[0], 'PubMed did not return a record for this PMID']])};
     };
     try {
-      builder.audit({
+      builder.audit(isolatedConfig({
         id: 'audit',
-        preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+        preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
         automaticChecks: {A019: {description: 'Resolvable PMID', severity: 'warn', options: {path: 'aux.pmid'}}},
         manualChecks: {}
-      });
+      }));
     } finally {
       childProcess.spawnSync = originalSpawnSync;
     }

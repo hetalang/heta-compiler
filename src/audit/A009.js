@@ -33,6 +33,13 @@ function checkA009(builder, { options, description, severity }) {
     }
     return prefix;
   });
+  if (!builder.sourceFiles) {
+    const summary = 'Source files are unavailable because module loading has not run.';
+    builder.logger.info(`[A009] ${description}: SKIPPED\n${summary}`,
+      {auditCode: 'A009', status: 'skipped', summary, list: []});
+    return;
+  }
+
   const entry = path.normalize(builder.importModule.source);
   // If allowed directories overlap, the outermost one covers all valid includes.
   const root = dirs.sort((a, b) => a.length - b.length).find((dir) => entry.startsWith(dir));

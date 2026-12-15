@@ -2,7 +2,6 @@ const { ajv } = require('../ajv');
 const schema = require('./audit.schema.json');
 
 const validate = ajv.compile(schema);
-
 function validateAuditConfig(config) {
   if (validate(config)) return [];
   return validate.errors.map((error) => {

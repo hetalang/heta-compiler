@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const childProcess = require('node:child_process');
 const { Builder } = require('../../src');
 
@@ -18,12 +19,12 @@ describe('A018 DOI identifiers', () => {
       return {status: 0, stdout: JSON.stringify([['https://doi.org/10.1234/abc', 'HTTP 404']])};
     };
     try {
-      builder.audit({
+      builder.audit(isolatedConfig({
         id: 'audit',
-        preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+        preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
         automaticChecks: {A018: {description: 'Resolvable DOI', severity: 'warn', options: {path: 'aux.doi', timeout: 500}}},
         manualChecks: {}
-      });
+      }));
     } finally {
       childProcess.spawnSync = originalSpawnSync;
     }

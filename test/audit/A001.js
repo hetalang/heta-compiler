@@ -1,19 +1,20 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 const HetaLevelError = require('../../src/heta-level-error');
 
 const base = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+  preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
   manualChecks: {}
 };
 
 function run(files, read, severity = 'warn') {
   const builder = new Builder({}, read);
-  builder.audit({...base, automaticChecks: {A001: {
+  builder.audit(isolatedConfig({...base, automaticChecks: {A001: {
     description: 'Required non-empty project files', severity, options: {files}
-  }}});
+  }}}));
   return builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A001');
 }
 
@@ -72,14 +73,14 @@ describe('A001 required non-empty project files', () => {
   it('rejects invalid options with the shared diagnostic code', () => {
     for (const options of [{}, {files: 'README.md'}, {files: [[]]}, {files: [42]}, {files: ['  ']}, {files: [], extra: true}]) {
       const builder = new Builder({}, () => 'content');
-      expect(() => builder.audit({...base, automaticChecks: {A001: {severity: 'info', options}}}))
+      expect(() => builder.audit(isolatedConfig({...base, automaticChecks: {A001: {severity: 'info', options}}})))
         .to.throw(HetaLevelError).with.property('opt').that.includes({diagnosticCode: 'AUDIT_CHECK_INVALID_OPTIONS', auditCode: 'A001'});
     }
   });
 
   it('does not read files when the check is ignored', () => {
     const builder = new Builder({}, () => { throw new Error('unexpected read'); });
-    builder.audit({...base, automaticChecks: {A001: {severity: 'ignore', options: {}}}});
+    builder.audit(isolatedConfig({...base, automaticChecks: {A001: {severity: 'ignore', options: {}}}}));
     expect(builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A001')?.opt.status)
       .to.equal('skipped');
   });

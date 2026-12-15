@@ -1,5 +1,6 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 
 describe('A034 processes affect model components', () => {
@@ -24,12 +25,12 @@ describe('A034 processes affect model components', () => {
     expect(builder.container.hetaErrors()).to.be.empty;
     expect(builder.container.defaultLogs.filter(({level, opt}) => level === 'warn' && opt?.id === 'empty'))
       .to.be.empty;
-    builder.audit({
+    builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+      preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
       automaticChecks: {A034: {description: 'Processes affect model components', severity: 'warn', options: {}}},
       manualChecks: {}
-    });
+    }));
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A034');
     expect(event.level).to.equal('warn');
     expect(event.opt.status).to.equal('fail');

@@ -1,17 +1,18 @@
 /* global describe, it */
 const { expect } = require('chai');
+const isolatedConfig = require('./isolated-config');
 const { Builder } = require('../../src');
 const HetaLevelError = require('../../src/heta-level-error');
 
 const config = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
+  preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
   automaticChecks: {A008: {description: 'Model time units must be explicitly defined', severity: 'warn', options: {}}},
   manualChecks: {}
 };
 
 function audit(builder, severity = 'warn') {
-  builder.audit({...config, automaticChecks: {A008: {...config.automaticChecks.A008, severity}}});
+  builder.audit(isolatedConfig({...config, automaticChecks: {A008: {...config.automaticChecks.A008, severity}}}));
   return builder.container.defaultLogs.filter((event) => event.opt?.auditCode === 'A008').at(-1);
 }
 
@@ -53,9 +54,9 @@ describe('A008 explicit time units', () => {
   });
 
   it('rejects unknown rule options and skips ignored rules', () => {
-    expect(() => build(false, '[]').audit({...config, automaticChecks: {A008: {severity: 'info', options: {extra: true}}}}))
+    expect(() => build(false, '[]').audit(isolatedConfig({...config, automaticChecks: {A008: {severity: 'info', options: {extra: true}}}})))
       .to.throw(HetaLevelError).with.property('opt').that.includes({diagnosticCode: 'AUDIT_CHECK_INVALID_OPTIONS', auditCode: 'A008'});
-    const builder = build(false, '[]').audit({...config, automaticChecks: {A008: {severity: 'ignore', options: {extra: true}}}});
+    const builder = build(false, '[]').audit(isolatedConfig({...config, automaticChecks: {A008: {severity: 'ignore', options: {extra: true}}}}));
     expect(builder.container.defaultLogs.find((event) => event.opt?.auditCode === 'A008')?.opt.status)
       .to.equal('skipped');
   });
