@@ -30,7 +30,7 @@ describe('Audit public API', () => {
     expect(builder.logger.hasErrors).to.equal(false);
     expect(builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+      preflightChecks: {builderVersion: '*'},
       automaticChecks: {A002: {severity: 'error', options: {paths: ['id']}}},
       manualChecks: {}
     }))).to.equal(builder);

@@ -13,8 +13,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "builderVersion": { "type": "string" },
-        "unknownChecks": { "$ref": "#/$defs/severity" }
+        "builderVersion": { "type": "string" }
       }
     },
     "automaticChecks": {

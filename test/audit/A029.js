@@ -10,7 +10,7 @@ function audit(constants) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A029: {description: 'Non-negative constants', severity: 'warn', options: {}}},
     manualChecks: {}
   }));

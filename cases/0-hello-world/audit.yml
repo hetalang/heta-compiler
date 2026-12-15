@@ -5,9 +5,13 @@ description: Standard rules for QSP model code audit
 
 preflightChecks:
   builderVersion: "0.12.3"
-  unknownChecks: warn # ignore, info, warn, error
 
 automaticChecks:
+  A000:
+    description: Required non-empty project files
+    severity: error
+    options: {}
+
   A001:
     description: Required non-empty project files
     severity: error
@@ -184,11 +188,6 @@ automaticChecks:
 
   A029:
     description: Constants must have non-negative values
-    severity: warn
-    options: {}
-
-  A030:
-    description: Regulatory functions must satisfy expected bounds and baseline behavior
     severity: warn
     options: {}
 

@@ -2,8 +2,7 @@
   "id": "heta-default-audit",
   "description": "Default Heta model audit settings",
   "preflightChecks": {
-    "builderVersion": "*",
-    "unknownChecks": "warn"
+    "builderVersion": "*"
   },
   "automaticChecks": {
     "A001": {

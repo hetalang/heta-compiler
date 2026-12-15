@@ -15,7 +15,6 @@ const cli = path.resolve(__dirname, '../../bin/heta-build.js');
 const validConfig = `id: example-audit
 preflightChecks:
   builderVersion: "^0.12.3"
-  unknownChecks: warn
 automaticChecks:
   A002:
     description: Check selected platform fields
@@ -106,7 +105,7 @@ describe('CLI audit configuration', () => {
         expect(result.stdout).not.to.include('[A002]').and.not.to.include('[A021]');
       }
     }
-    const config = {id: 'example-audit', preflightChecks: {builderVersion: '^0.12.3', unknownChecks: 'warn'}, automaticChecks: {A002: {description: 'Selected fields', severity: 'info', options: {paths: ['id']}}}, manualChecks: {}};
+    const config = {id: 'example-audit', preflightChecks: {builderVersion: '^0.12.3'}, automaticChecks: {A002: {description: 'Selected fields', severity: 'info', options: {paths: ['id']}}}, manualChecks: {}};
     const builder = new Builder({});
     expect(builder.audit(isolatedConfig(config))).to.equal(builder);
     expect(builder.container.defaultLogs.some((event) => event.opt?.auditCode === 'A002')).to.equal(true);
@@ -227,16 +226,32 @@ describe('CLI audit configuration', () => {
   it('classifies each schema violation in its own diagnostic event', () => {
     const config = {
       id: 42,
-      preflightChecks: {builderVersion: '*', unknownChecks: 'invalid'},
-      automaticChecks: {}, manualChecks: {}, extraOption: true
+      automaticChecks: {A002: {severity: 'invalid', options: {}}},
+      manualChecks: {}, extraOption: true
     };
     const builder = new Builder({}).audit(isolatedConfig(config));
     const errors = builder.container.defaultLogs.filter((event) => event.opt?.checkId === 'audit-config-valid');
     expect(errors.map((event) => event.opt.diagnosticCode)).to.include.members([
       'AUDIT_CONFIG_UNKNOWN_PROPERTY', 'AUDIT_CONFIG_INVALID_PROPERTY_TYPE', 'AUDIT_CONFIG_INVALID_VALUE'
     ]);
-    expect(errors.find((event) => event.opt.keyword === 'enum').opt.path).to.equal('/preflightChecks/unknownChecks');
+    expect(errors.find((event) => event.opt.keyword === 'enum').opt.path).to.equal('/automaticChecks/A002/severity');
     expect(errors.every((event) => event.opt.params && event.opt.keyword)).to.equal(true);
+  });
+
+  it('warns about unregistered automatic check IDs and still runs registered checks', () => {
+    const builder = new Builder({id: 'example'}).audit(isolatedConfig({
+      automaticChecks: {
+        A0333: {severity: 'error', options: {}},
+        A002: {severity: 'error', options: {paths: ['id']}}
+      }
+    }));
+    const logs = builder.container.defaultLogs;
+    const warning = logs.find(({opt}) => opt?.diagnosticCode === 'AUDIT_CONFIG_UNKNOWN_CHECK');
+    expect(warning.level).to.equal('warn');
+    expect(warning.opt).to.include({path: 'automaticChecks.A0333', checkId: 'A0333'});
+    expect(warning.msg).to.include('automaticChecks.A0333');
+    expect(logs.find(({opt}) => opt?.auditCode === 'A002').opt.status).to.equal('pass');
+    expect(builder.logger.hasErrors).to.equal(false);
   });
 
   it('uses configured fields, classes and descriptions in audit events', () => {
@@ -409,7 +424,7 @@ manualChecks: {}`);
 
   it('checks nested paths in platform metadata', () => {
     const config = {
-      id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+      id: 'test', preflightChecks: {builderVersion: '*'},
       automaticChecks: {A002: {description: 'Paths', severity: 'info', options: {paths: ['repository.url', 'repository.missing', 'options.absent.value', 'contributors[0]']}}},
       manualChecks: {}
     };
@@ -419,7 +434,7 @@ manualChecks: {}`);
   });
 
   it('applies severity only to failed audit results', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}};
+    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
     for (const [severity, level] of [['info', 'info'], ['warn', 'warn'], ['error', 'error']]) {
       for (const id of ['A002', 'A021']) {
         const builder = new Builder({id: 'example'});
@@ -442,7 +457,7 @@ manualChecks: {}`);
   });
 
   it('reports ignored checks as skipped without running them or validating their options', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}};
+    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
     const builder = new Builder({id: 'example'}).audit(isolatedConfig({...base, automaticChecks: {
       A002: {severity: 'ignore', options: {}},
       A021: {severity: 'ignore', options: {UnknownClass: ['title']}}
@@ -487,19 +502,19 @@ manualChecks: {}`);
     const event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.diagnosticCode === 'AUDIT_CHECK_INVALID_OPTIONS');
     expect(event.opt).to.include({auditCode: 'A021', path: 'options.TypoClass', className: 'TypoClass'});
     const builder = new Builder({});
-    const invalidConfig = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}, automaticChecks: {A021: {severity: 'info', options: {TypoClass: ['title']}}}};
+    const invalidConfig = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}, automaticChecks: {A021: {severity: 'info', options: {TypoClass: ['title']}}}};
     expect(() => builder.audit(isolatedConfig(invalidConfig))).to.throw(HetaLevelError, 'TypoClass');
   });
 
   it('accepts registered classes even when the model has no instances', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}};
+    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
     const builder = new Builder({}).audit(isolatedConfig({...base, automaticChecks: {A021: {description: 'test', severity: 'info', options: {TimeSwitcher: ['title']}}}}));
     const event = builder.container.defaultLogs.find((item) => item.opt?.auditCode === 'A021');
     expect(event.opt.status).to.equal('pass');
   });
 
   it('reports invalid options for both implemented checks', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}};
+    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
     const cases = [
       ['A002', {}, 'options.paths'],
       ['A002', {paths: []}, 'options.paths'],
@@ -528,17 +543,17 @@ manualChecks: {}`);
   });
 
   it('explains invalid option types and allowed policy values', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'invalid'}, automaticChecks: {}, manualChecks: {}};
-    const builder = new Builder({}).audit(isolatedConfig(base));
+    const builder = new Builder({}).audit({
+      automaticChecks: {A002: {severity: 'invalid', options: {}}}
+    });
     const event = builder.container.defaultLogs.find((item) => item.opt?.keyword === 'enum');
-    expect(event.msg).to.include('/preflightChecks/unknownChecks').and.to.include('ignore, info, warn, error');
-    const validBase = {...base, preflightChecks: {...base.preflightChecks, unknownChecks: 'error'}};
-    expect(() => new Builder({}).audit(isolatedConfig({...validBase, automaticChecks: {A002: {severity: 'info', options: {paths: 'id'}}}})))
+    expect(event.msg).to.include('/automaticChecks/A002/severity').and.to.include('ignore, info, warn, error');
+    expect(() => new Builder({}).audit(isolatedConfig({automaticChecks: {A002: {severity: 'info', options: {paths: 'id'}}}})))
       .to.throw(HetaLevelError, 'must be array; got string');
   });
 
   it('checks only the type of options in the configuration schema', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*', unknownChecks: 'warn'}, manualChecks: {}};
+    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
     expect(validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: {Const: 'title', custom: 42}}}})).to.deep.equal([]);
     const invalid = validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: 'invalid'}}});
     expect(invalid.some((error) => error.diagnosticCode === 'AUDIT_CONFIG_INVALID_PROPERTY_TYPE' && error.path === '/automaticChecks/A021/options')).to.equal(true);

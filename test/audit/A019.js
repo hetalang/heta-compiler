@@ -24,7 +24,7 @@ describe('A019 PMID identifiers', () => {
     try {
       builder.audit(isolatedConfig({
         id: 'audit',
-        preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+        preflightChecks: {builderVersion: '*'},
         automaticChecks: {A019: {description: 'Resolvable PMID', severity: 'warn', options: {path: 'aux.pmid'}}},
         manualChecks: {}
       }));

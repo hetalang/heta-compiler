@@ -9,7 +9,7 @@ function audit(source) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A024: {description: 'No identifier conflicts across categories', severity: 'warn', options: {}}},
     manualChecks: {}
   }));

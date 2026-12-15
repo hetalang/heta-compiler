@@ -6,7 +6,7 @@ const HetaLevelError = require('../../src/heta-level-error');
 
 const config = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+  preflightChecks: {builderVersion: '*'},
   automaticChecks: {A008: {description: 'Model time units must be explicitly defined', severity: 'warn', options: {}}},
   manualChecks: {}
 };

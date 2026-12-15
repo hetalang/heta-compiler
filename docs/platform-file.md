@@ -67,6 +67,8 @@ The CLI runs an audit only with `--audit`. It reads the configured file after co
 
 The file may contain only the settings to override. A rule entry replaces the entire entry for that ID, including its options. Rules omitted from the file keep their settings from [the built-in audit profile](../src/audit/default-config.json). Use `severity: ignore` and `options: {}` to disable a rule. The built-in profile disables network checks by default. In the Node.js API, `builder.audit()` uses the built-in profile.
 
+An unregistered ID in `automaticChecks` produces an `AUDIT_CONFIG_UNKNOWN_CHECK` warning. The audit continues with the registered checks.
+
 ```yaml
 automaticChecks:
   A004:

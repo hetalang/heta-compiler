@@ -17,7 +17,7 @@ describe('A025 equivalent built-in units', () => {
     expect(builder.container.hetaErrors()).to.be.empty;
     builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+      preflightChecks: {builderVersion: '*'},
       automaticChecks: {A025: {description: 'Prefer built-in units', severity: 'warn', options: {}}},
       manualChecks: {}
     }));

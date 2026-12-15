@@ -18,6 +18,13 @@ function runAudit(builder, overrides = {}) {
     return;
   }
 
+  for (const id of Object.keys(overrides.automaticChecks ?? {})) {
+    if (Object.hasOwn(auditChecks, id)) continue;
+    const path = `automaticChecks.${id}`;
+    logger.warn(`Unknown audit check "${id}" at "${path}".`,
+      {diagnosticCode: 'AUDIT_CONFIG_UNKNOWN_CHECK', path, checkId: id});
+  }
+
   const auditConfig = {
     ...defaultConfig,
     ...overrides,

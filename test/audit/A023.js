@@ -15,7 +15,7 @@ function audit(entries, definitions = [], options = {}) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*', unknownChecks: 'warn'},
+    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A023: {description: 'Unique component identifiers', severity: 'warn', options}},
     manualChecks: {}
   }));
