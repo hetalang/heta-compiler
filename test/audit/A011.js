@@ -6,7 +6,6 @@ const { Builder } = require('../../src');
 
 const config = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*'},
   automaticChecks: {A011: {description: 'Accessible links', severity: 'warn', options: {
     paths: ['notes', 'aux', 'aux.references'], timeout: 1250
   }}},

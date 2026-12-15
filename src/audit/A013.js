@@ -1,6 +1,7 @@
 const { ajv } = require('../ajv');
 const HetaLevelError = require('../heta-level-error');
 const { validateOptions } = require('./utils');
+const logUnavailable = require('./log-unavailable');
 
 const validate = ajv.compile({type: 'object', additionalProperties: false});
 const diagnosticCodes = new Set([
@@ -24,8 +25,7 @@ function checkA013(builder, { options, description, severity }) {
 
   if (!builder.options.unitsCheck) {
     const summary = 'Unit consistency checks were skipped because unitsCheck is disabled.';
-    builder.logger.info(`[A013] ${description}: SKIPPED\n${summary}`,
-      {auditCode: 'A013', status: 'skipped', summary, list: []});
+    logUnavailable(builder.logger, {auditCode: 'A013', description, severity, summary});
     return;
   }
 

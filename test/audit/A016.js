@@ -15,7 +15,6 @@ function audit(allowedCases) {
     () => JSON.stringify(source)).run();
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A016: {description: 'Numeric literals', severity: 'warn', options: {allowedCases}}},
     manualChecks: {}
   }));

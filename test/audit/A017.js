@@ -16,7 +16,6 @@ function audit(reaction, extra = []) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A017: {description: 'Reaction modifier compartments', severity: 'warn', options: {}}},
     manualChecks: {}
   }));
@@ -40,6 +39,7 @@ describe('A017 reaction modifier compartments', () => {
 
   it('reports skipped when no compartments are available for comparison', () => {
     const event = audit({modifiers: ['M']});
+    expect(event.level).to.equal('warn');
     expect(event.opt.status).to.equal('skipped');
     expect(event.opt.skipped).to.deep.equal([{space: 'nameless', id: 'R'}]);
   });

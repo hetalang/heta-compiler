@@ -2,7 +2,18 @@
   "id": "heta-default-audit",
   "description": "Default Heta model audit settings",
   "preflightChecks": {
-    "builderVersion": "*"
+    "P001": {
+      "description": "Running Heta Compiler version must satisfy the audit requirement",
+      "severity": "error",
+      "options": {
+        "builderVersion": "*"
+      }
+    },
+    "P002": {
+      "description": "Configured audit rules must be registered",
+      "severity": "warn",
+      "options": {}
+    }
   },
   "automaticChecks": {
     "A001": {

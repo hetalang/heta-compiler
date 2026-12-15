@@ -42,7 +42,7 @@
   "AUDIT_CONFIG_INVALID_PROPERTY_TYPE": "An audit configuration value has a different type than required by the schema.",
   "AUDIT_CONFIG_INVALID_VALUE": "An audit configuration value violates another schema constraint.",
   "AUDIT_CONFIG_MISSING_PROPERTY": "A required audit configuration property is missing.",
-  "AUDIT_CONFIG_UNKNOWN_CHECK": "An automatic audit rule is not registered.",
+  "AUDIT_CONFIG_UNKNOWN_CHECK": "A preflight or automatic audit rule is not registered.",
   "AUDIT_CONFIG_UNKNOWN_PROPERTY": "An audit configuration contains a property forbidden by the schema.",
   "MISSING_ASSIGNMENT_SWITCHER": "A record assignment refers to a Switcher that does not exist.",
   "MISSING_CLASS": "A required component class is missing.",

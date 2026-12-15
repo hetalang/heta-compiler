@@ -9,7 +9,6 @@ function audit(source, options = {}) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A026: {description: 'Namespaces must not be empty', severity: 'warn', options}},
     manualChecks: {}
   }));

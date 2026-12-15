@@ -13,7 +13,6 @@ function audit(action) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A007: {description: 'No implicit component replacements', severity: 'warn', options: {}}},
     manualChecks: {}
   }));

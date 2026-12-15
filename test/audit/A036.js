@@ -9,7 +9,6 @@ function audit(source, pattern = '^[a-zA-Z][a-zA-Z0-9_]*$') {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A036: {description: 'Identifier naming convention', severity: 'warn', options: {pattern}}},
     manualChecks: {}
   }));

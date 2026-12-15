@@ -1,6 +1,7 @@
 const { ajv } = require('../ajv');
 const HetaLevelError = require('../heta-level-error');
 const { validateOptions } = require('./utils');
+const logUnavailable = require('./log-unavailable');
 
 const validate = ajv.compile({type: 'object', additionalProperties: false});
 
@@ -49,6 +50,10 @@ function checkA017({container, logger}, {options, description, severity}) {
     ...list.map(({space, id, message}) => `${space} / ${id}: ${message}`),
     ...skipped.map(({space, id}) => `${space} / ${id}: No compartment available for comparison.`)
   ].join('\n');
+  if (status === 'skipped') {
+    logUnavailable(logger, {auditCode: 'A017', description, severity, summary, skipped});
+    return;
+  }
   logger.log(status === 'fail' ? severity : 'info',
     `[A017] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
     {auditCode: 'A017', status, summary, list, skipped});

@@ -67,7 +67,11 @@ The CLI runs an audit only with `--audit`. It reads the configured file after co
 
 The file may contain only the settings to override. A rule entry replaces the entire entry for that ID, including its options. Rules omitted from the file keep their settings from [the built-in audit profile](../src/audit/default-config.json). Use `severity: ignore` and `options: {}` to disable a rule. The built-in profile disables network checks by default. In the Node.js API, `builder.audit()` uses the built-in profile.
 
-An unregistered ID in `automaticChecks` produces an `AUDIT_CONFIG_UNKNOWN_CHECK` warning. The audit continues with the registered checks.
+Preflight checks run before automatic checks and use the same `description`, `severity`, and `options` fields. P001 compares the running Heta Compiler version with the semantic version requirement in `options.builderVersion`. For example, `"0.12.3"` requires that version, and `"*"` applies no version restriction. A failed P001 is logged at its configured severity and the remaining checks still run.
+
+A check that cannot run reports `SKIPPED` with a reason at its configured level (`info`, `warn`, or `error`). A skipped check logged at `error` level sets the CLI exit code to `2`. A check disabled by `severity: ignore` reports `SKIPPED` at `info` level.
+
+P002 checks for unregistered IDs in `preflightChecks` and `automaticChecks`. By default, a failure is logged at `warn` with `AUDIT_CONFIG_UNKNOWN_CHECK`. Set `preflightChecks.P002.severity` to change the level or skip the check. The audit continues with the registered checks.
 
 ```yaml
 automaticChecks:

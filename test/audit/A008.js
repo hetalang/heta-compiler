@@ -6,7 +6,6 @@ const HetaLevelError = require('../../src/heta-level-error');
 
 const config = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*'},
   automaticChecks: {A008: {description: 'Model time units must be explicitly defined', severity: 'warn', options: {}}},
   manualChecks: {}
 };
@@ -43,15 +42,17 @@ describe('A008 explicit time units', () => {
     expect(event.opt.list).to.deep.equal([]);
   });
 
-  it('reports skipped when unit checking is disabled', () => {
-    const builder = build(false, '[]');
-    const event = audit(builder, 'error');
-    expect(event.level).to.equal('info');
-    expect(event.opt.status).to.equal('skipped');
-    expect(event.msg.split('\n')[0]).to.match(/: SKIPPED$/);
-    expect(event.opt.summary).to.include('unitsCheck is disabled');
-    expect(builder.logger.hasErrors).to.equal(false);
-  });
+  for (const level of ['info', 'warn', 'error']) {
+    it(`reports skipped at ${level} level when unit checking is disabled`, () => {
+      const builder = build(false, '[]');
+      const event = audit(builder, level);
+      expect(event.level).to.equal(level);
+      expect(event.opt.status).to.equal('skipped');
+      expect(event.msg.split('\n')[0]).to.match(/: SKIPPED$/);
+      expect(event.opt.summary).to.include('unitsCheck is disabled');
+      expect(builder.logger.hasErrors).to.equal(level === 'error');
+    });
+  }
 
   it('rejects unknown rule options and skips ignored rules', () => {
     expect(() => build(false, '[]').audit(isolatedConfig({...config, automaticChecks: {A008: {severity: 'info', options: {extra: true}}}})))

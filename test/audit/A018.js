@@ -21,7 +21,6 @@ describe('A018 DOI identifiers', () => {
     try {
       builder.audit(isolatedConfig({
         id: 'audit',
-        preflightChecks: {builderVersion: '*'},
         automaticChecks: {A018: {description: 'Resolvable DOI', severity: 'warn', options: {path: 'aux.doi', timeout: 500}}},
         manualChecks: {}
       }));

@@ -6,7 +6,6 @@ const HetaLevelError = require('../../src/heta-level-error');
 
 const base = {
   id: 'audit',
-  preflightChecks: {builderVersion: '*'},
   manualChecks: {}
 };
 

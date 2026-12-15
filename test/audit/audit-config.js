@@ -13,8 +13,6 @@ const HetaLevelError = require('../../src/heta-level-error');
 
 const cli = path.resolve(__dirname, '../../bin/heta-build.js');
 const validConfig = `id: example-audit
-preflightChecks:
-  builderVersion: "^0.12.3"
 automaticChecks:
   A002:
     description: Check selected platform fields
@@ -89,7 +87,9 @@ describe('CLI audit configuration', () => {
     expect(validateAuditConfig(defaultConfig)).to.deep.equal([]);
     expect(builder.audit()).to.equal(builder);
     const auditCodes = builder.container.defaultLogs.filter(({opt}) => opt?.auditCode).map(({opt}) => opt.auditCode);
-    expect(auditCodes).to.have.members(Object.keys(defaultConfig.automaticChecks));
+    expect(auditCodes).to.have.ordered.members([
+      ...Object.keys(defaultConfig.preflightChecks), ...Object.keys(defaultConfig.automaticChecks)
+    ]);
   });
 
   it('reads the exact relative or absolute YAML file and leaves normal builds working', () => {
@@ -105,7 +105,7 @@ describe('CLI audit configuration', () => {
         expect(result.stdout).not.to.include('[A002]').and.not.to.include('[A021]');
       }
     }
-    const config = {id: 'example-audit', preflightChecks: {builderVersion: '^0.12.3'}, automaticChecks: {A002: {description: 'Selected fields', severity: 'info', options: {paths: ['id']}}}, manualChecks: {}};
+    const config = {id: 'example-audit', automaticChecks: {A002: {description: 'Selected fields', severity: 'info', options: {paths: ['id']}}}, manualChecks: {}};
     const builder = new Builder({});
     expect(builder.audit(isolatedConfig(config))).to.equal(builder);
     expect(builder.container.defaultLogs.some((event) => event.opt?.auditCode === 'A002')).to.equal(true);
@@ -248,7 +248,8 @@ describe('CLI audit configuration', () => {
     const logs = builder.container.defaultLogs;
     const warning = logs.find(({opt}) => opt?.diagnosticCode === 'AUDIT_CONFIG_UNKNOWN_CHECK');
     expect(warning.level).to.equal('warn');
-    expect(warning.opt).to.include({path: 'automaticChecks.A0333', checkId: 'A0333'});
+    expect(warning.opt).to.include({auditCode: 'P002', status: 'fail'});
+    expect(warning.opt.list).to.deep.equal([{path: 'automaticChecks.A0333', checkId: 'A0333'}]);
     expect(warning.msg).to.include('automaticChecks.A0333');
     expect(logs.find(({opt}) => opt?.auditCode === 'A002').opt.status).to.equal('pass');
     expect(builder.logger.hasErrors).to.equal(false);
@@ -318,10 +319,10 @@ manualChecks: {}`);
     options: {}
 manualChecks: {}`);
     writeIsolatedConfig(path.join(directory, 'custom.yml'), config);
-    const skipped = run('--audit', '--audit-config=custom.yml', '--log-mode=always');
-    expect(skipped.status, skipped.stdout + skipped.stderr).to.equal(0);
+    const unavailable = run('--audit', '--audit-config=custom.yml', '--log-mode=always');
+    expect(unavailable.status, unavailable.stdout + unavailable.stderr).to.equal(2);
     let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
-    expect(event).to.include({level: 'info'});
+    expect(event).to.include({level: 'error'});
     expect(event.opt.status).to.equal('skipped');
     expect(event.opt.summary).to.include('unitsCheck is disabled');
 
@@ -424,7 +425,7 @@ manualChecks: {}`);
 
   it('checks nested paths in platform metadata', () => {
     const config = {
-      id: 'test', preflightChecks: {builderVersion: '*'},
+      id: 'test',
       automaticChecks: {A002: {description: 'Paths', severity: 'info', options: {paths: ['repository.url', 'repository.missing', 'options.absent.value', 'contributors[0]']}}},
       manualChecks: {}
     };
@@ -434,7 +435,7 @@ manualChecks: {}`);
   });
 
   it('applies severity only to failed audit results', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
+    const base = {id: 'test', manualChecks: {}};
     for (const [severity, level] of [['info', 'info'], ['warn', 'warn'], ['error', 'error']]) {
       for (const id of ['A002', 'A021']) {
         const builder = new Builder({id: 'example'});
@@ -457,7 +458,7 @@ manualChecks: {}`);
   });
 
   it('reports ignored checks as skipped without running them or validating their options', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
+    const base = {id: 'test', manualChecks: {}};
     const builder = new Builder({id: 'example'}).audit(isolatedConfig({...base, automaticChecks: {
       A002: {severity: 'ignore', options: {}},
       A021: {severity: 'ignore', options: {UnknownClass: ['title']}}
@@ -502,19 +503,19 @@ manualChecks: {}`);
     const event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.diagnosticCode === 'AUDIT_CHECK_INVALID_OPTIONS');
     expect(event.opt).to.include({auditCode: 'A021', path: 'options.TypoClass', className: 'TypoClass'});
     const builder = new Builder({});
-    const invalidConfig = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}, automaticChecks: {A021: {severity: 'info', options: {TypoClass: ['title']}}}};
+    const invalidConfig = {id: 'test', manualChecks: {}, automaticChecks: {A021: {severity: 'info', options: {TypoClass: ['title']}}}};
     expect(() => builder.audit(isolatedConfig(invalidConfig))).to.throw(HetaLevelError, 'TypoClass');
   });
 
   it('accepts registered classes even when the model has no instances', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
+    const base = {id: 'test', manualChecks: {}};
     const builder = new Builder({}).audit(isolatedConfig({...base, automaticChecks: {A021: {description: 'test', severity: 'info', options: {TimeSwitcher: ['title']}}}}));
     const event = builder.container.defaultLogs.find((item) => item.opt?.auditCode === 'A021');
     expect(event.opt.status).to.equal('pass');
   });
 
   it('reports invalid options for both implemented checks', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
+    const base = {id: 'test', manualChecks: {}};
     const cases = [
       ['A002', {}, 'options.paths'],
       ['A002', {paths: []}, 'options.paths'],
@@ -553,7 +554,7 @@ manualChecks: {}`);
   });
 
   it('checks only the type of options in the configuration schema', () => {
-    const base = {id: 'test', preflightChecks: {builderVersion: '*'}, manualChecks: {}};
+    const base = {id: 'test', manualChecks: {}};
     expect(validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: {Const: 'title', custom: 42}}}})).to.deep.equal([]);
     const invalid = validateAuditConfig({...base, automaticChecks: {A021: {severity: 'info', options: 'invalid'}}});
     expect(invalid.some((error) => error.diagnosticCode === 'AUDIT_CONFIG_INVALID_PROPERTY_TYPE' && error.path === '/automaticChecks/A021/options')).to.equal(true);

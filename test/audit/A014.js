@@ -11,7 +11,6 @@ function audit(unitsCheck, units) {
 
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A014: {description: 'Valid unit terms', severity: 'warn', options: {}}},
     manualChecks: {}
   }));

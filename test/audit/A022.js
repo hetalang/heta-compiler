@@ -15,7 +15,6 @@ function audit(maxDepth) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A022: {description: 'Limit dependency depth', severity: 'warn', options: {maxDepth}}},
     manualChecks: {}
   }));

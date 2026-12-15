@@ -27,7 +27,6 @@ describe('A034 processes affect model components', () => {
       .to.be.empty;
     builder.audit(isolatedConfig({
       id: 'audit',
-      preflightChecks: {builderVersion: '*'},
       automaticChecks: {A034: {description: 'Processes affect model components', severity: 'warn', options: {}}},
       manualChecks: {}
     }));

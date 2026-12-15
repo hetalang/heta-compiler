@@ -11,7 +11,6 @@ function audit(values, options = {path: 'aux.method', allowedValues: ['taken', '
     () => JSON.stringify(source)).run();
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A020: {description: 'Source method follows vocabulary', severity: 'warn', options}},
     manualChecks: {}
   }));

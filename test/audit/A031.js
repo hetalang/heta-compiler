@@ -9,7 +9,6 @@ function audit(source) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A031: {description: 'No unused records', severity: 'warn', options: {}}},
     manualChecks: {}
   }));

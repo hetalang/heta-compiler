@@ -17,7 +17,6 @@ function audit(checks) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A012: {description: 'No explicit domain errors', severity: 'warn', options: {checks}}},
     manualChecks: {}
   }));

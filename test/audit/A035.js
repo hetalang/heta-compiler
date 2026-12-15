@@ -9,7 +9,6 @@ function audit(source, identifiers) {
   expect(builder.container.hetaErrors()).to.be.empty;
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A035: {description: 'No forbidden identifiers', severity: 'error', options: {identifiers}}},
     manualChecks: {}
   }));

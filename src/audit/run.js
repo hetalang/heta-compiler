@@ -1,6 +1,10 @@
 const auditChecks = require('./index');
 const defaultConfig = require('./default-config.json');
 const { validateAuditConfig } = require('./validate-config');
+const checkGroups = [
+  ['preflightChecks', {P001: require('./P001'), P002: require('./P002')}],
+  ['automaticChecks', auditChecks]
+];
 
 function runAudit(builder, overrides = {}) {
   const {logger} = builder;
@@ -18,29 +22,18 @@ function runAudit(builder, overrides = {}) {
     return;
   }
 
-  for (const id of Object.keys(overrides.automaticChecks ?? {})) {
-    if (Object.hasOwn(auditChecks, id)) continue;
-    const path = `automaticChecks.${id}`;
-    logger.warn(`Unknown audit check "${id}" at "${path}".`,
-      {diagnosticCode: 'AUDIT_CONFIG_UNKNOWN_CHECK', path, checkId: id});
-  }
-
-  const auditConfig = {
-    ...defaultConfig,
-    ...overrides,
-    preflightChecks: {...defaultConfig.preflightChecks, ...overrides.preflightChecks},
-    automaticChecks: {...defaultConfig.automaticChecks, ...overrides.automaticChecks},
-    manualChecks: {...defaultConfig.manualChecks, ...overrides.manualChecks}
-  };
-  for (const [id, check] of Object.entries(auditChecks)) {
-    if (!Object.hasOwn(auditConfig.automaticChecks, id)) continue;
-    const config = auditConfig.automaticChecks[id];
-    if (config.severity === 'ignore') {
-      const description = config.description ? ` ${config.description}` : '';
-      logger.info(`[${id}]${description}: SKIPPED`,
-        {auditCode: id, status: 'skipped', summary: '', list: []});
-    } else {
-      check(builder, config);
+  for (const [group, checks] of checkGroups) {
+    const settings = {...defaultConfig[group], ...overrides[group]};
+    for (const [id, check] of Object.entries(checks)) {
+      if (!Object.hasOwn(settings, id)) continue;
+      const config = settings[id];
+      if (config.severity === 'ignore') {
+        const description = config.description ? ` ${config.description}` : '';
+        logger.info(`[${id}]${description}: SKIPPED`,
+          {auditCode: id, status: 'skipped', summary: '', list: []});
+      } else {
+        check(builder, config, {overrides, checkGroups});
+      }
     }
   }
 }

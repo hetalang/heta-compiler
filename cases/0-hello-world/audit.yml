@@ -4,7 +4,16 @@ id: insysbio-standard-audit
 description: Standard rules for QSP model code audit
 
 preflightChecks:
-  builderVersion: "0.12.3"
+  P001:
+    description: Running Heta Compiler version must satisfy the audit requirement
+    severity: error
+    options:
+      builderVersion: "0.12.3"
+
+  P002:
+    description: Configured audit rules must be registered
+    severity: warn
+    options: {}
 
 automaticChecks:
   A000:

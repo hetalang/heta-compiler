@@ -666,9 +666,9 @@ Each schema violation produces a separate event, with the audit check identifier
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.
   - Files: [src/audit/validate-config.js](../src/audit/validate-config.js), [src/audit/run.js](../src/audit/run.js).
 
-- `AUDIT_CONFIG_UNKNOWN_CHECK` - An automatic audit rule is not registered. The audit logs a warning and continues with the active rules.
-  - `opt` fields are `diagnosticCode`, `path`, and `checkId`.
-  - [src/audit/run.js](../src/audit/run.js)
+- `AUDIT_CONFIG_UNKNOWN_CHECK` - P002 found an unregistered preflight or automatic audit rule. The audit logs the failure at the configured severity and continues with the registered rules.
+  - `opt.list` contains the `path` and `checkId` for each unregistered rule.
+  - [src/audit/P002.js](../src/audit/P002.js)
 
 - `AUDIT_CONFIG_UNKNOWN_PROPERTY` - An audit configuration contains a property forbidden by the schema.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.

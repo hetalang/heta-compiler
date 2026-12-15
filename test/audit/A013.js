@@ -11,7 +11,6 @@ function audit(unitsCheck, source) {
 
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A013: {description: 'Valid and consistent units', severity: 'error', options: {}}},
     manualChecks: {}
   }));
@@ -37,10 +36,10 @@ describe('A013 valid and consistent units', () => {
     expect(event.opt.status).to.equal('pass');
   });
 
-  it('reports skipped when unit checks are disabled', () => {
+  it('reports skipped at error level when the required unit checks are disabled', () => {
     const logs = audit(false, []);
     const event = logs.find(({opt}) => opt?.auditCode === 'A013');
-    expect(event.level).to.equal('info');
+    expect(event.level).to.equal('error');
     expect(event.opt.status).to.equal('skipped');
   });
 });

@@ -2,6 +2,7 @@ const path = require('path');
 const { ajv } = require('../ajv');
 const HetaLevelError = require('../heta-level-error');
 const { validateOptions } = require('./utils');
+const logUnavailable = require('./log-unavailable');
 
 const validate = ajv.compile({
   type: 'object',
@@ -35,8 +36,7 @@ function checkA009(builder, { options, description, severity }) {
   });
   if (!builder.sourceFiles) {
     const summary = 'Source files are unavailable because module loading has not run.';
-    builder.logger.info(`[A009] ${description}: SKIPPED\n${summary}`,
-      {auditCode: 'A009', status: 'skipped', summary, list: []});
+    logUnavailable(builder.logger, {auditCode: 'A009', description, severity, summary});
     return;
   }
 

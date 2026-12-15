@@ -11,10 +11,7 @@
     "description": { "type": "string" },
     "preflightChecks": {
       "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "builderVersion": { "type": "string" }
-      }
+      "additionalProperties": { "$ref": "#/$defs/automaticCheck" }
     },
     "automaticChecks": {
       "type": "object",

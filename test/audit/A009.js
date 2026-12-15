@@ -15,7 +15,6 @@ function audit(source, files = {}, options = {allowedSourceDirs: ['src', 'model'
   const check = {description: 'Single source directory', severity: 'warn', options};
   builder.audit(isolatedConfig({
     id: 'audit',
-    preflightChecks: {builderVersion: '*'},
     automaticChecks: {A009: check},
     manualChecks: {}
   }));
