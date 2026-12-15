@@ -13,7 +13,13 @@ const {
 
 const { Logger, Transport, StdoutTransport, StringTransport, JSONTransport } = require('./logger');
 
+const runLinter = require('./linter/run');
+
 Builder._templates = require('./templates').templates;
+Builder.prototype.lint = function(lintConfig) {
+  runLinter(this, lintConfig);
+  return this;
+};
 
 module.exports = {
   Builder,

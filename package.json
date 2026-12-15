@@ -13,7 +13,8 @@
     "./heta-json-schema": "./src/json-export/heta.json.schema.json"
   },
   "scripts": {
-    "test": "mocha test --ignore='test/cases-check-masters/**' --config=./test/.mocharc.json",
+    "test": "mocha test --ignore='test/cases-check-masters/**' --ignore=\"test/linter/**\" --config=./test/.mocharc.json",
+    "test:linter": "mocha test/linter --config=./test/.mocharc.json",
     "test:dev": "mocha test/cases-build-masters --config=./test/.mocharc.json",
     "rebuild:masters": "node scripts/rebuild-masters.js",
     "test:masters": "mocha test/cases-check-masters --config=./test/.mocharc.json",

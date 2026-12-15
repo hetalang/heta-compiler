@@ -62,7 +62,7 @@ function checkA021({ container }, { options, description, severity }) {
   );
   const summary = summaryLines.join('\n');
   container.logger.log(level,
-    `[A021] ${description}: ${status}` +
+    `[A021] ${description}: ${status.toUpperCase()}` +
       (summary ? `\n${summary}` : ''),
     {auditCode: 'A021', status: status, summary, list: results}
   );

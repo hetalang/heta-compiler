@@ -38,6 +38,7 @@ class ModuleSystem {
     // stores modules in format
     // { filepath : module, ...}
     this.moduleCollection = {};
+    this.sourceFiles = new Set();
     this.tableOptions = new Map();
     this.graph = new TopoSort();
     this.logger = logger;
@@ -118,6 +119,7 @@ class ModuleSystem {
     // push to moduleCollection
     let moduleName = [filename, '#', options.sheet || '0'].join('');
     this.moduleCollection[moduleName] = parsed;
+    this.sourceFiles.add(filename);
     // set in graph
     let includePaths = parsed
       .filter((q) => q.action==='include')

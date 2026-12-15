@@ -8,7 +8,7 @@ const validate = ajv.compile({
   required: ['paths'],
   additionalProperties: false,
   properties: {
-    paths: {type: 'array', items: {type: 'string', minLength: 1}}
+    paths: {type: 'array', minItems: 1, items: {type: 'string', minLength: 1}}
   }
 });
 
@@ -37,7 +37,7 @@ function checkA002(builder, { options, description, severity }) {
   const level = status === 'pass' ? 'info' : severity;
   const summary = missing.length > 0 ? `Missing or empty: ${missing.join(', ')}.` : '';
   builder.logger.log(level,
-    `[A002] ${description}: ${status}` + (summary ? `\n${summary}` : ''),
+    `[A002] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
     {auditCode: 'A002', status, summary, list: missing}
   );
 }

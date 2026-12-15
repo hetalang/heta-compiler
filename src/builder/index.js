@@ -7,8 +7,6 @@ const HetaLevelError = require('../heta-level-error');
 const ModuleSystem = require('../module-system');
 const semver = require('semver');
 const { version } = require('../../package');
-const linterChecks = require('../linter');
-const { validateLinterConfig } = require('../linter/validate-config');
 
 /**
  * Compiles a Heta platform from a declaration object.
@@ -29,6 +27,7 @@ const { validateLinterConfig } = require('../linter/validate-config');
  *    before construction are not replayed.
  *
  * @property {Container} container Main platform storage.
+ * @property {Set<string>} sourceFiles Entry file and recursive includes after module loading.
  * @property {Logger} logger Logger shared with `container.logger`.
  * @property {string} _distDirname Directory where export files are written, from `declaration.options.distDir`.
  * @property {string} _metaDirname Directory where debug meta files are written, from `declaration.options.metaDir`.
@@ -165,6 +164,7 @@ class Builder {
       return this; // BRAKE
     }
     ms.addModuleDeep(this.importModule.source, this.importModule.type, this.importModule);
+    this.sourceFiles = ms.sourceFiles;
 
     // 2. Modules integration
     if (this.options.debug) {
@@ -212,7 +212,8 @@ class Builder {
       this.logger.info('Checking unit\'s consistency.');
       this.container.checkUnits();
     } else {
-      this.logger.warn('Units checking skipped. To turn it on set "unitsCheck: true" in declaration.');
+      this.logger.warn('Units checking skipped. To turn it on set "unitsCheck: true" in declaration.',
+        {diagnosticCode: 'UNIT_CHECKS_SKIPPED'});
     }
 
     // 8. Terms checking
@@ -238,24 +239,6 @@ class Builder {
     //return this;
   }
 
-  lint(lintConfig) {
-    const errors = validateLinterConfig(lintConfig);
-    if (errors.length > 0) {
-      errors.forEach(({message, ...details}) => {
-        this.logger.error(`Invalid linter configuration: ${message}.`,
-          {checkId: 'linter-config-valid', ...details});
-      });
-      return this;
-    }
-
-    Object.entries(linterChecks).forEach(([id, check]) => {
-      if (Object.hasOwn(lintConfig.automaticChecks, id) && lintConfig.automaticChecks[id].severity !== 'ignore') {
-        check(this, lintConfig.automaticChecks[id]);
-      }
-    });
-    
-    return this;
-  }
 }
 
 function declarationDiagnosticCode(error) {

@@ -40,6 +40,8 @@ describe('CLI logging', () => {
       opt: {}, levelNum: 1
     });
     expect(events.at(-1).msg).to.equal('Compilation finished with SUCCESS!');
+    expect(events.find((event) => event.opt?.diagnosticCode === 'UNIT_CHECKS_SKIPPED'))
+      .to.include({level: 'warn', levelNum: 2});
     expect(JSON.stringify(events)).not.to.include(directory);
     expect(result.stdout).to.include('[info]');
     expect(result.stdout).to.include('Compilation finished with SUCCESS!');

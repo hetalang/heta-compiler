@@ -371,6 +371,10 @@ The `opt` fields list the maximum known context at creation or logging, includin
     - [src/core/record.js](../src/core/record.js)
     - [src/core/stop-switcher.js](../src/core/stop-switcher.js)
 
+- `DUPLICATE_FUNCTION_ARGUMENT` - A function definition repeats an argument name.
+  - `opt` fields are `diagnosticCode`, `id`, `path`, and `duplicateArguments`.
+  - [src/core/function-def.js](../src/core/function-def.js)
+
 - `MISSING_FUNCTION_ARGUMENTS` - A user-defined function has no argument list.
   - `opt`: `diagnosticCode`, `id`, `path`.
   - Files:
@@ -390,11 +394,6 @@ The `opt` fields list the maximum known context at creation or logging, includin
 
 - `INVALID_PROCESS_EXPRESSION` - A process actor expression cannot be parsed.
   - `opt`: `diagnosticCode`, `expression`, `space`, `id`, `path`.
-  - Files:
-    - [src/core/process.js](../src/core/process.js)
-
-- `EMPTY_PROCESS_ACTORS` - A process has no actors.
-  - `opt`: `diagnosticCode`, `space`, `id`
   - Files:
     - [src/core/process.js](../src/core/process.js)
 
@@ -435,6 +434,10 @@ The `opt` fields list the maximum known context at creation or logging, includin
 ## 5. Platform integrity and references
 
 ### Namespaces and references
+
+- `INVALID_ASSIGNMENT_SWITCHER_CLASS` - A record assignment refers to an existing component of the wrong class.
+  - `opt` fields are `diagnosticCode`, `space`, `id`, `path`, `switcher`, and `actualClass`.
+  - [src/core/record.js](../src/core/record.js)
 
 - `MISSING_ASSIGNMENT_SWITCHER` - A record assignment refers to a Switcher that does not exist.
   - `opt`: `diagnosticCode`, `space`, `id`, `path`, `switcher`.
@@ -502,6 +505,10 @@ The `opt` fields list the maximum known context at creation or logging, includin
     - [src/container/main.js](../src/container/main.js)
 
 ### Unit consistency and terms
+
+- `UNIT_CHECKS_SKIPPED` - Unit consistency checks were skipped because `unitsCheck` is disabled.
+  - `opt`: `diagnosticCode`.
+  - Files: [src/builder/index.js](../src/builder/index.js).
 
 - `ODE_UNIT_MISMATCH` - An ODE and the processes affecting a species have incompatible units.
   - `opt`: `diagnosticCode`, `id`, `space`, `process`, `odeUnits`, `processUnits`.
@@ -645,7 +652,7 @@ Each schema violation produces a separate event, with the audit check identifier
 
 - `LINTER_CHECK_INVALID_OPTIONS` - A linter check has invalid rule-specific options.
   - `opt`: `diagnosticCode`, `auditCode`, `path`, `keyword`, `params` (for schema errors), `className` (when relevant).
-  - Files: [src/linter/A002.js](../src/linter/A002.js), [src/linter/A021.js](../src/linter/A021.js).
+  - Files: [src/linter/A001.js](../src/linter/A001.js), [src/linter/A002.js](../src/linter/A002.js), [src/linter/A003.js](../src/linter/A003.js), [src/linter/A004.js](../src/linter/A004.js), [src/linter/A005.js](../src/linter/A005.js), [src/linter/A006.js](../src/linter/A006.js), [src/linter/A008.js](../src/linter/A008.js), [src/linter/A021.js](../src/linter/A021.js).
 
 - `LINTER_CONFIG_INVALID_PROPERTY_TYPE` - A linter configuration value has a different type than required by the schema.
   - `opt`: `diagnosticCode`, `checkId`, `path`, `keyword`, `params`.

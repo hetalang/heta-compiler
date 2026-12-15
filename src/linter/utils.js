@@ -26,6 +26,8 @@ function validateOptions(validate, options) {
     message = `must be ${error.params.type}; got ${actualType}`;
   }
   if (error.keyword === 'minLength') message = 'must be a non-empty path';
+  if (error.keyword === 'minItems') message = `must contain at least ${error.params.limit} item(s)`;
+  if (error.keyword === 'enum') message = `must be one of: ${error.params.allowedValues.join(', ')}`;
   return {path, keyword: error.keyword, params: error.params, message: `"${path}": ${message}.`};
 }
 

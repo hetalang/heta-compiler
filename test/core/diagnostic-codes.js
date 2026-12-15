@@ -361,12 +361,12 @@ describe('core diagnostic codes', () => {
     expect(calls[0].opt.diagnosticCode).to.equal('ODE_UNIT_MISMATCH');
   });
 
-  it('distinguishes missing actors from missing record initialization', () => {
+  it('reports missing process initialization during compilation', () => {
     const {item, calls, namespace} = setup(Process);
     item.merge({id: 'p'});
     item.bind(namespace);
     expect(calls.map(c => [c.level, c.opt.diagnosticCode])).to.deep.equal([
-      ['error', 'MISSING_INITIAL_VALUE'], ['warn', 'EMPTY_PROCESS_ACTORS']
+      ['error', 'MISSING_INITIAL_VALUE']
     ]);
   });
 

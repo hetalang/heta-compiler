@@ -185,6 +185,12 @@ class Record extends _Size {
             `Record "${this.index}" has an assignment for Switcher "${key}", but that Switcher was not found.`,
             {diagnosticCode: 'MISSING_ASSIGNMENT_SWITCHER', space: this.space, id: this.id, path: `assignments.${key}`, switcher: key}
           );
+        } else if (!switcher.instanceOf('_Switcher')) {
+          logger.warn(
+            `Record "${this.index}" has an assignment for "${key}", which is a ${switcher.className} and must be a Switcher.`,
+            {diagnosticCode: 'INVALID_ASSIGNMENT_SWITCHER_CLASS', space: this.space, id: this.id,
+              path: `assignments.${key}`, switcher: key, actualClass: switcher.className}
+          );
         }
       }
     });

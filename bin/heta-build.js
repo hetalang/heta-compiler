@@ -152,6 +152,10 @@ async function main() {
   }
 
   if (typeof declaration.linterConfig === 'string' && declaration.linterConfig.length > 0) {
+    if (builder.logger.hasErrors) {
+      logger.warn('Audit skipped because of compilation errors.');
+      return builder;
+    }
     const configFile = declaration.linterConfig;
     logger.info(`Reading linter configuration file "${configFile}"...`);
     let configText;

@@ -67,15 +67,17 @@ describe('Builder platform diagnostic codes', () => {
     expect(builder.logger.hasErrors).to.equal(true);
   });
 
-  it('logs empty platforms and skipped unit checks without diagnostic codes', () => {
+  it('logs empty platforms and identifies skipped unit checks', () => {
     const builder = new Builder({importModule: {source: 'model.json', type: 'json'}}, () => '[]').run();
     const warnings = builder.container.defaultLogs.filter((event) => event.level === 'warn');
     expect(warnings.find((event) => event.msg === 'Empty platform. No elements were loaded.').opt?.diagnosticCode).to.equal(undefined);
-    expect(warnings.find((event) => event.msg.startsWith('Units checking skipped.')).opt?.diagnosticCode).to.equal(undefined);
+    expect(warnings.find((event) => event.msg.startsWith('Units checking skipped.')).opt)
+      .to.deep.equal({diagnosticCode: 'UNIT_CHECKS_SKIPPED'});
 
     const constants = '[{"id":"missing","class":"Const","num":1},{"id":"specified","class":"Const","num":2,"units":"mole"},{"id":"dimensionless","class":"Const","num":3,"units":1},{"id":"extraTime","class":"TimeScale"},{"id":"definedTime","class":"TimeScale","units":"second"}]';
     for (const unitsCheck of [false, true]) {
       const result = new Builder({options: {unitsCheck}, importModule: {source: 'model.json', type: 'json'}}, () => constants).run();
+      expect(result.container.defaultLogs.some((event) => event.opt?.diagnosticCode === 'UNIT_CHECKS_SKIPPED')).to.equal(!unitsCheck);
       const missingUnits = result.container.defaultLogs.filter((event) => event.opt?.diagnosticCode === 'MISSING_UNIT');
       expect(missingUnits.map((event) => event.opt.id)).to.deep.equal(unitsCheck ? ['missing'] : []);
       if (unitsCheck) expect(missingUnits[0].opt).to.include({space: 'nameless', path: 'units'});

@@ -54,6 +54,21 @@ class FunctionDef extends Top {
 
     // undefined arguments means it can vary (for core elements)
     if (!!q.arguments) {
+      const seen = new Set();
+      const duplicates = new Set();
+      for (const argument of q.arguments) {
+        if (seen.has(argument)) duplicates.add(argument);
+        seen.add(argument);
+      }
+      if (duplicates.size) {
+        const duplicateArguments = [...duplicates];
+        logger?.error(
+          `Function "${this.id}" has duplicate argument names: ${duplicateArguments.join(', ')}.`,
+          {diagnosticCode: 'DUPLICATE_FUNCTION_ARGUMENT', id: this.id, path: 'arguments', duplicateArguments}
+        );
+        this.errored = true;
+        return this;
+      }
       this.arguments = q.arguments;
     } else if (!this.isCore) {
       logger?.error(

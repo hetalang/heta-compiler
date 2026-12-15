@@ -80,19 +80,6 @@ class Process extends Record {
 
     return clonedComponent;
   }
-  bind(namespace) {
-    super.bind(namespace);
-    let {logger} = this._container;
-
-    // check and warn if actors is empty
-    if (this.actors.length === 0) {
-      logger.warn(
-        `Process "${this.index}" has no actors.`, 
-        {diagnosticCode: 'EMPTY_PROCESS_ACTORS', space: this.space, id: this.id}
-      );
-    }
-
-  }
   get processExpr(){
     return actors2rct(this.actors);
   }

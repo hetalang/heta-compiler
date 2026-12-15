@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs-extra');
 const os = require('os');
 const path = require('path');
-const { Builder } = require('../../src/builder');
+const { Builder } = require('../../src');
 const { validateLinterConfig } = require('../../src/linter/validate-config');
 const HetaLevelError = require('../../src/heta-level-error');
 
@@ -92,6 +92,32 @@ describe('CLI lint configuration', () => {
     expect(events.some((event) => event.opt?.diagnosticCode === 'PLATFORM_DECLARATION_INVALID_PROPERTY_TYPE' && event.opt.path === '/linterConfig')).to.equal(true);
   });
 
+  it('skips the audit and does not read its configuration when compilation fails', () => {
+    for (const [platform, source] of [
+      ['id: example\noptions:\n  unitsCheck: invalid\n', 'k @Const = 1;'],
+      ['id: example\n', '@@@']
+    ]) {
+      fs.writeFileSync(path.join(directory, 'platform.yml'), platform);
+      fs.writeFileSync(path.join(directory, 'index.heta'), source);
+      const result = run('--linter-config=missing.yml', '--log-mode=always');
+      expect(result.status, result.stdout + result.stderr).to.equal(2);
+      expect(result.stdout).to.include('Audit skipped because of compilation errors.');
+      expect(result.stdout).not.to.include('Reading linter configuration file');
+      expect(result.stdout).not.to.include('Cannot read linter configuration');
+      expect(result.stdout).not.to.include('[A002]');
+      const events = fs.readJsonSync(path.join(directory, 'build.log'));
+      expect(events.some((event) => event.msg === 'Audit skipped because of compilation errors.')).to.equal(true);
+      expect(events.some((event) => event.opt?.auditCode)).to.equal(false);
+    }
+  });
+
+  it('skips a direct Builder audit after an initialization error', () => {
+    const builder = new Builder({id: 'example', options: {unitsCheck: 'invalid'}});
+    expect(builder.lint({id: 'incomplete'})).to.equal(builder);
+    expect(builder.container.defaultLogs.some((event) => event.msg === 'Audit skipped because of compilation errors.')).to.equal(true);
+    expect(builder.container.defaultLogs.some((event) => event.opt?.checkId === 'linter-config-valid')).to.equal(false);
+  });
+
   it('reports missing files and invalid YAML after building and saves the error', () => {
     for (const [file, content, message] of [
       ['missing.yml', null, 'Cannot read linter configuration file'],
@@ -169,6 +195,160 @@ describe('CLI lint configuration', () => {
     expect(constants).to.deep.equal({title: ['k'], 'aux.doi': ['k']});
   });
 
+  it('runs A003 with the configured version formats', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A003:
+    description: Version format
+    severity: warn
+    options:
+      formats: [date, date-revision]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 2024-02-29-2\n');
+    const passed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A003');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt).to.include({status: 'pass', version: '2024-02-29-2'});
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 2023-02-29-x\n');
+    const failed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A003');
+    expect(event).to.include({level: 'warn'});
+    expect(event.opt).to.include({status: 'fail', version: '2023-02-29-x'});
+  });
+
+  it('runs A004 using the effective unitsCheck setting', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A004:
+    description: Unit consistency checking must be enabled
+    severity: error
+    options: {}
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const disabled = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(disabled.status, disabled.stdout + disabled.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A004');
+    expect(event.level).to.equal('error');
+    expect(event.opt).to.include({status: 'fail', unitsCheck: false});
+
+    const enabled = run('--linter-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(enabled.status, enabled.stdout + enabled.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A004');
+    expect(event.level).to.equal('info');
+    expect(event.opt).to.include({status: 'pass', unitsCheck: true});
+  });
+
+  it('reports A008 as skipped, failed or passed according to unit-check diagnostics', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A008:
+    description: Model time units must be explicitly defined
+    severity: error
+    options: {}
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    const skipped = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(skipped.status, skipped.stdout + skipped.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('skipped');
+    expect(event.opt.summary).to.include('unitsCheck is disabled');
+
+    const failed = run('--linter-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event.level).to.equal('error');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.list).to.deep.include({space: 'nameless', id: 't', path: 'units'});
+
+    fs.writeFileSync(path.join(directory, 'index.heta'), 't {units: second}; k @Const = 1;');
+    const passed = run('--linter-config=custom.yml', '--units-check', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A008');
+    expect(event.level).to.equal('info');
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('runs A005 against all configured compiler versions', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A005:
+    description: Required compiler versions
+    severity: error
+    options:
+      versions: ["0.0.0", "1.0.0"]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: ">=0.0.1"\n');
+    const failed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.level).to.equal('error');
+    expect(event.opt).to.include({status: 'fail', builderVersion: '>=0.0.1'});
+    expect(event.opt.list).to.deep.equal(['0.0.0']);
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: "*"\n');
+    const wildcard = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(wildcard.status, wildcard.stdout + wildcard.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.summary).to.include('must not be "*"');
+
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nbuilderVersion: ">=0.0.0"\n');
+    const passed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A005');
+    expect(event.level).to.equal('info');
+    expect(event.opt.status).to.equal('pass');
+  });
+
+  it('uses the effective export configuration for A006, including CLI overrides', () => {
+    const config = validConfig.replace('manualChecks: {}', `  A006:
+    description: Required export formats
+    severity: error
+    options:
+      formats: [json, YAML]
+manualChecks: {}`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nexport:\n  - format: JSON\n  - format: yaml\n');
+    const passed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A006');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('pass');
+
+    const failed = run('--linter-config=custom.yml', '--export=JSON', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A006');
+    expect(event.level).to.equal('error');
+    expect(event.opt.status).to.equal('fail');
+    expect(event.opt.list).to.deep.equal(['YAML']);
+  });
+
+  it('checks required non-empty project files through the CLI read handler', () => {
+    const config = validConfig.replace('automaticChecks:\n', `automaticChecks:
+  A001:
+    description: Required non-empty project files
+    severity: error
+    options:
+      files:
+        - [platform.yml, platform.json]
+        - AUDIT.md
+        - [README.md, README.txt]
+`);
+    fs.writeFileSync(path.join(directory, 'custom.yml'), config);
+    fs.writeFileSync(path.join(directory, 'AUDIT.md'), ' \n');
+    fs.writeFileSync(path.join(directory, 'README.txt'), 'Project description');
+    const failed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(failed.status, failed.stdout + failed.stderr).to.equal(2);
+    let event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A001');
+    expect(event.level).to.equal('error');
+    expect(event.opt.list).to.deep.equal([{alternatives: [{file: 'AUDIT.md', reason: 'empty'}]}]);
+
+    fs.writeFileSync(path.join(directory, 'AUDIT.md'), 'Audit notes');
+    const passed = run('--linter-config=custom.yml', '--log-mode=always');
+    expect(passed.status, passed.stdout + passed.stderr).to.equal(0);
+    event = fs.readJsonSync(path.join(directory, 'build.log')).find((item) => item.opt?.auditCode === 'A001');
+    expect(event).to.include({level: 'info'});
+    expect(event.opt.status).to.equal('pass');
+  });
+
   it('checks nested paths in platform metadata', () => {
     const config = {
       id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'},
@@ -203,19 +383,26 @@ describe('CLI lint configuration', () => {
     }
   });
 
-  it('does not run ignored checks, including option validation', () => {
+  it('reports ignored checks as skipped without running them or validating their options', () => {
     const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
     const builder = new Builder({id: 'example'}).lint({...base, automaticChecks: {
       A002: {severity: 'ignore', options: {}},
       A021: {severity: 'ignore', options: {UnknownClass: ['title']}}
     }});
     expect(builder.logger.hasErrors).to.equal(false);
-    expect(builder.container.defaultLogs.some((event) => ['A002', 'A021'].includes(event.opt?.auditCode))).to.equal(false);
+    const skipped = builder.container.defaultLogs.filter((event) => event.opt?.auditCode);
+    expect(skipped.map(({level, opt}) => [level, opt.auditCode, opt.status])).to.deep.equal([
+      ['info', 'A002', 'skipped'], ['info', 'A021', 'skipped']
+    ]);
+    expect(skipped[0].msg).to.equal('[A002]: SKIPPED');
+    expect(skipped[0].opt.summary).to.equal('');
     const passed = new Builder({id: 'example'}).lint({...base, automaticChecks: {
-      A002: {severity: 'ignore', options: {paths: ['id']}},
+      A002: {description: 'Selected fields', severity: 'ignore', options: {paths: ['id']}},
       A021: {severity: 'ignore', options: {TimeSwitcher: ['title']}}
     }});
-    expect(passed.container.defaultLogs.some((event) => ['A002', 'A021'].includes(event.opt?.auditCode))).to.equal(false);
+    expect(passed.container.defaultLogs.filter((event) => event.opt?.status === 'skipped')).to.have.lengthOf(2);
+    expect(passed.container.defaultLogs.find((event) => event.opt?.auditCode === 'A002').msg)
+      .to.equal('[A002] Selected fields: SKIPPED');
   });
 
   it('includes audit errors in the command result', () => {
@@ -256,6 +443,7 @@ describe('CLI lint configuration', () => {
     const base = {id: 'test', preflightChecks: {builderVersion: '*', missingChecks: 'error', unknownChecks: 'warn'}, manualChecks: {}};
     const cases = [
       ['A002', {}, 'options.paths'],
+      ['A002', {paths: []}, 'options.paths'],
       ['A002', {paths: 'id'}, 'options.paths'],
       ['A002', {paths: ['']}, 'options.paths[0]'],
       ['A002', {paths: ['bad path']}, 'options.paths[0]'],
