@@ -9,6 +9,7 @@ module.exports = {
   A007: require('./A007'),
   A008: require('./A008'),
   A009: require('./A009'),
+  A010: require('./A010'),
   A011: require('./A011'),
   A012: require('./A012'),
   A013: require('./A013'),

@@ -107,6 +107,11 @@
         ]
       }
     },
+    "A010": {
+      "description": "Exports must complete without warnings",
+      "severity": "warn",
+      "options": {}
+    },
     "A011": {
       "description": "All URLs in model annotations must be accessible",
       "severity": "ignore",
