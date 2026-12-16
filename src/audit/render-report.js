@@ -57,7 +57,7 @@ function renderOverview(events, metadata = {}) {
     ]
   ];
   const lists = groups.map((lines) => lines.map((line) => `- ${line}`).join('\n'));
-  return `Overall status: **${status}**\n\n${lists.join('\n\n<!-- -->\n\n')}`;
+  return `Overall status: **${status}**\n\n${lists.join('\n\n')}`;
 }
 
 function renderAuditReport(events) {
