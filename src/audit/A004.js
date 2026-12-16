@@ -19,7 +19,7 @@ function checkA004(builder, { options, description, severity }) {
   const summary = status === 'pass' ? '' : 'Enable options.unitsCheck in the platform declaration or use --units-check.';
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A004] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A004', status, summary, unitsCheck}
+    {auditCode: 'A004', description, status, summary, unitsCheck}
   );
 }
 

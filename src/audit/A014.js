@@ -22,7 +22,7 @@ function checkA014(builder, { options, description, severity }) {
   const summary = list.map(({message}) => message).join('\n');
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A014] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A014', status, summary, list});
+    {auditCode: 'A014', description, status, summary, list});
 }
 
 module.exports = checkA014;

@@ -1,3 +1,5 @@
+const {sha256} = require('js-sha256');
+const {version: compilerVersion} = require('../../package.json');
 const auditChecks = require('./index');
 const defaultConfig = require('./default-config.json');
 const { validateAuditConfig } = require('./validate-config');
@@ -22,6 +24,27 @@ function runAudit(builder, overrides = {}) {
   }
 
   const errors = validateAuditConfig(overrides);
+  const config = errors.length ? undefined : {
+    ...defaultConfig,
+    ...overrides,
+    preflightChecks: {...defaultConfig.preflightChecks, ...overrides.preflightChecks},
+    automaticChecks: {...defaultConfig.automaticChecks, ...overrides.automaticChecks},
+    manualChecks: {...defaultConfig.manualChecks, ...overrides.manualChecks}
+  };
+  const platformHash = builder.container.defaultLogs.findLast(({opt}) => opt?.platformHash)?.opt.platformHash;
+  logger.info('Audit started.', {
+    auditRun: {
+      startedAt: new Date().toISOString(),
+      platformId: builder.id,
+      platformVersion: builder.version,
+      modelVersion: builder.modelVersion,
+      platformHash,
+      compilerVersion,
+      configId: config?.id,
+      configPath: builder.auditConfig,
+      configHash: config && sha256(JSON.stringify(config))
+    }
+  });
   if (errors.length > 0) {
     for (const {message, ...details} of errors) {
       logger.error(`Invalid audit configuration: ${message}.`,
@@ -32,23 +55,22 @@ function runAudit(builder, overrides = {}) {
 
   const buildErrors = builder.container.hetaErrors();
   for (const [group, checks] of checkGroups) {
-    const settings = {...defaultConfig[group], ...overrides[group]};
+    const settings = config[group];
     for (const [id, check] of Object.entries(checks)) {
       if (!Object.hasOwn(settings, id)) continue;
-      const config = settings[id];
-      if (config.severity === 'ignore') {
-        const description = config.description ? ` ${config.description}` : '';
-        logger.info(`[${id}]${description}: SKIPPED`,
-          {auditCode: id, status: 'skipped', summary: '', list: []});
+      const rule = settings[id];
+      if (rule.severity === 'ignore') {
+        const {description} = rule;
+        logger.info(`[${id}]${description ? ` ${description}` : ''}: SKIPPED`,
+          {auditCode: id, description, status: 'skipped', summary: '', list: []});
       } else {
-        check(builder, config, {overrides, checkGroups, buildErrors});
+        check(builder, rule, {overrides, checkGroups, buildErrors});
       }
     }
   }
 
-  const manualSettings = {...defaultConfig.manualChecks, ...overrides.manualChecks};
   for (const [id, report] of Object.entries(manualChecks)) {
-    if (manualSettings[id]?.enabled) report(builder, manualSettings[id]);
+    if (config.manualChecks[id]?.enabled) report(builder, config.manualChecks[id]);
   }
 }
 

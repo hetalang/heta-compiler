@@ -53,7 +53,7 @@ function checkA009(builder, { options, description, severity }) {
   }
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A009] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A009', status, summary, list: outside}
+    {auditCode: 'A009', description, status, summary, list: outside}
   );
 }
 

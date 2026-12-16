@@ -25,10 +25,10 @@ function reportM002({container, logger}, {description = 'Reaction modifiers and 
     `${formatSpecies(reactants, ' + ')} ${reversible ? '↔' : '→'} ${formatSpecies(products, ' + ')}\n` +
     `  modifiers: ${formatSpecies(modifiers, ', ')}`
   );
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No reactions.'])].join('\n');
+  const details = (rows.length ? rows : ['No reactions.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M002] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M002', questions, summary, list});
+    {auditCode: 'M002', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM002;

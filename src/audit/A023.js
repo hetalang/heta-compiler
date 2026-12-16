@@ -68,7 +68,7 @@ function checkA023({container, logger}, {options, description, severity}) {
   ).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A023] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A023', status, summary, list});
+    {auditCode: 'A023', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA023;

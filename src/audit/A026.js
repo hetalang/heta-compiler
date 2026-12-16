@@ -33,7 +33,7 @@ function checkA026({container, logger}, {options, description, severity}) {
   const summary = list.map(({space, type}) => `Empty ${type} namespace "${space}".`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A026] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A026', status, summary, list});
+    {auditCode: 'A026', description, status, summary, list});
 }
 
 module.exports = checkA026;

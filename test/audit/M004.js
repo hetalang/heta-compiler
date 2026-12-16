@@ -29,7 +29,7 @@ describe('M004 constant source methods', () => {
     builder.audit(isolatedConfig({}));
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'M004');
     expect(event.level).to.equal('info');
-    expect(event.opt).not.to.have.property('status');
+    expect(event.opt).to.have.property('status', 'manual');
     expect(event.opt.list.map(({method, count}) => [method, count])).to.deep.equal([
       ['taken', 2], ['assumed', 1], [null, 1]
     ]);

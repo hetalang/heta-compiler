@@ -21,7 +21,7 @@ function checkA007({container, logger}, {options, description, severity}) {
   const summary = list.map(({message}) => message).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A007] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A007', status, summary, list});
+    {auditCode: 'A007', description, status, summary, list});
 }
 
 module.exports = checkA007;

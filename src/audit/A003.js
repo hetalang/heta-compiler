@@ -43,7 +43,7 @@ function checkA003(builder, { options, description, severity }) {
   const summary = matches ? '' : `Version ${version === undefined ? 'is missing' : JSON.stringify(version)}; expected ${options.formats.join(', ')}.`;
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A003] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A003', status, summary, version, formats: options.formats}
+    {auditCode: 'A003', description, status, summary, version, formats: options.formats}
   );
 }
 

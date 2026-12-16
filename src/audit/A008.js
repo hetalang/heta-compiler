@@ -30,7 +30,7 @@ function checkA008(builder, { options, description, severity }) {
     : '';
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A008] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A008', status, summary, list: missing});
+    {auditCode: 'A008', description, status, summary, list: missing});
 }
 
 module.exports = checkA008;

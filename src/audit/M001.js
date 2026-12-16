@@ -21,10 +21,10 @@ function reportM001({container, logger}, {description = 'Species grouped by comp
   const rows = list.map(({space, compartment, count, species}) =>
     `${space} / ${compartment ?? 'Unassigned'} (${count}): ${species.map(({id}) => id).join(', ') || '—'}`
   );
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No compartments in concrete namespaces.'])].join('\n');
+  const details = (rows.length ? rows : ['No compartments in concrete namespaces.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M001] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M001', questions, summary, list});
+    {auditCode: 'M001', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM001;

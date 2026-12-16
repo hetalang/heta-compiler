@@ -18,10 +18,10 @@ function reportM006({container, logger}, {
     `${space} [${type}] (${count})`,
     ...classes.map(({className, count, ids}) => `  ${className} (${count}): ${ids.join(', ')}`)
   ]);
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No namespaces.'])].join('\n');
+  const details = (rows.length ? rows : ['No namespaces.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M006] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M006', questions, summary, list});
+    {auditCode: 'M006', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM006;

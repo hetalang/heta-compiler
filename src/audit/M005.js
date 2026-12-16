@@ -23,10 +23,10 @@ function reportM005({container, logger}, {description = 'Model units summary', q
     const type = quantity ? `${className} [${quantity}]` : className;
     return `${space} / ${type} / ${units ?? 'no units'} (${count}): ${components.map(({id}) => id).join(', ')}`;
   });
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No model components with unit declarations to review.'])].join('\n');
+  const details = (rows.length ? rows : ['No model components with unit declarations to review.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M005] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M005', questions, summary, list});
+    {auditCode: 'M005', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM005;

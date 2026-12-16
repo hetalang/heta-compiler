@@ -30,7 +30,7 @@ function checkA010({container, logger}, {options, description, severity}) {
   const summary = list.map(({message}) => message).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A010] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A010', status, summary, list});
+    {auditCode: 'A010', description, status, summary, list});
 }
 
 module.exports = checkA010;

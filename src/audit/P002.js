@@ -25,7 +25,7 @@ function checkP002({logger}, {options, description, severity}, {overrides, check
   const summary = list.map(({checkId, path}) => `Unknown audit check "${checkId}" at "${path}".`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[P002] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'P002', status, summary, list, ...(list.length ? {diagnosticCode: 'AUDIT_CONFIG_UNKNOWN_CHECK'} : {})});
+    {auditCode: 'P002', description, status, summary, list, ...(list.length ? {diagnosticCode: 'AUDIT_CONFIG_UNKNOWN_CHECK'} : {})});
 }
 
 module.exports = checkP002;

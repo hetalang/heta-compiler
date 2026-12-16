@@ -49,10 +49,10 @@ function reportM004({container, logger}, {description = 'Constants grouped by so
     });
     return [heading, ...details];
   });
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No model constants.'])].join('\n');
+  const details = (rows.length ? rows : ['No model constants.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M004] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M004', questions, summary, list});
+    {auditCode: 'M004', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM004;

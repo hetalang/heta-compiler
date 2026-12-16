@@ -38,7 +38,7 @@ function checkA002(builder, { options, description, severity }) {
   const summary = missing.length > 0 ? `Missing or empty: ${missing.join(', ')}.` : '';
   builder.logger.log(level,
     `[A002] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A002', status, summary, list: missing}
+    {auditCode: 'A002', description, status, summary, list: missing}
   );
 }
 

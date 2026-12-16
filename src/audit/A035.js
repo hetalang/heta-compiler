@@ -28,7 +28,7 @@ function checkA035({container, logger}, {options, description, severity}) {
   const summary = list.map((item) => `${identifierLocation(item)}: Forbidden identifier.`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A035] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A035', status, summary, list});
+    {auditCode: 'A035', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA035;

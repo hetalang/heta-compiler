@@ -51,12 +51,12 @@ function checkA017({container, logger}, {options, description, severity}) {
     ...skipped.map(({space, id}) => `${space} / ${id}: No compartment available for comparison.`)
   ].join('\n');
   if (status === 'skipped') {
-    logUnavailable(logger, {auditCode: 'A017', description, severity, summary, skipped});
+    logUnavailable(logger, {auditCode: 'A017', description, severity, summary, details: summary, skipped});
     return;
   }
   logger.log(status === 'fail' ? severity : 'info',
     `[A017] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A017', status, summary, list, skipped});
+    {auditCode: 'A017', description, status, summary, details: summary, list, skipped});
 }
 
 module.exports = checkA017;

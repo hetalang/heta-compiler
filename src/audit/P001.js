@@ -36,7 +36,7 @@ function checkP001({logger}, {options, description, severity}) {
     : '';
   logger.log(status === 'fail' ? severity : 'info',
     `[P001] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'P001', status, summary, version, builderVersion});
+    {auditCode: 'P001', description, status, summary, version, builderVersion});
 }
 
 module.exports = checkP001;

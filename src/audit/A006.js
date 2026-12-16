@@ -29,7 +29,7 @@ function checkA006(builder, { options, description, severity }) {
   const summary = missing.length ? `Missing export formats: ${missing.join(', ')}.` : '';
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A006] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A006', status, summary, list: missing}
+    {auditCode: 'A006', description, status, summary, list: missing}
   );
 }
 

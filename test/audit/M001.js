@@ -30,7 +30,7 @@ describe('M001 species grouped by compartment', () => {
       'other / cell (0): —'
     ]);
     expect(event.opt.questions).to.deep.equal(questions);
-    expect(event.opt).not.to.have.property('status');
+    expect(event.opt).to.have.property('status', 'manual');
     expect(event.opt.list).to.deep.equal([
       {space: 'nameless', compartment: 'cell', title: 'Cell', count: 1, species: [{id: 'drug', title: 'Drug'}]},
       {space: 'other', compartment: 'cell', title: undefined, count: 0, species: []}

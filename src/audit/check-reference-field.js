@@ -68,7 +68,7 @@ function checkReferenceField({container, logger}, {options, description, severit
   ).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[${auditCode}] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode, status, summary, list});
+    {auditCode, description, status, summary, list});
 }
 
 module.exports = checkReferenceField;

@@ -35,10 +35,10 @@ function reportM003({container, logger}, {description = 'Component dependency ch
     const dependencies = chains.map((chain) => chain.slice(1).join(' → ')).join(', ');
     return `${space} / ${id} (depth ${depth}): ${dependencies}`;
   });
-  const summary = [...questions.map((question) => `- ${question}`),
-    ...(rows.length ? rows : ['No reactions.'])].join('\n');
+  const details = (rows.length ? rows : ['No reactions.']).join('\n');
+  const summary = [...questions.map((question) => `- ${question}`), details].join('\n');
   logger.info(`[M003] ${description}: MANUAL\n${summary}`,
-    {auditCode: 'M003', questions, summary, list});
+    {auditCode: 'M003', description, status: 'manual', questions, summary, details, list});
 }
 
 module.exports = reportM003;

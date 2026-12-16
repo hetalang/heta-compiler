@@ -36,7 +36,7 @@ function checkA013(builder, { options, description, severity }) {
   const summary = list.map(({message}) => message).join('\n');
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A013] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A013', status, summary, list});
+    {auditCode: 'A013', description, status, summary, list});
 }
 
 module.exports = checkA013;

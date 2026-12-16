@@ -51,7 +51,7 @@ function checkA031({container, logger}, {options, description, severity}) {
   const summary = list.map(({space, id}) => `${space} / ${id}: Unused record.`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A031] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A031', status, summary, list});
+    {auditCode: 'A031', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA031;

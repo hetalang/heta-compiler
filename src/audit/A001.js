@@ -65,7 +65,7 @@ function checkA001(builder, { options, description, severity }) {
   ).join('; ')).join('\n');
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A001] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A001', status, summary, list: failures}
+    {auditCode: 'A001', description, status, summary, list: failures}
   );
 }
 

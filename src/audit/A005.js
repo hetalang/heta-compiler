@@ -47,7 +47,7 @@ function checkA005(builder, { options, description, severity }) {
       : incompatible.length ? `Compiler versions not permitted by builderVersion ${JSON.stringify(range)}: ${incompatible.join(', ')}.` : '';
   builder.logger.log(status === 'pass' ? 'info' : severity,
     `[A005] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A005', status, summary, builderVersion: range, versions: options.versions, list: incompatible}
+    {auditCode: 'A005', description, status, summary, builderVersion: range, versions: options.versions, list: incompatible}
   );
 }
 

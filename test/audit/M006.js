@@ -17,7 +17,7 @@ describe('M006 model structure summary', () => {
     builder.audit(isolatedConfig({}));
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'M006');
     expect(event.level).to.equal('info');
-    expect(event.opt).not.to.have.property('status');
+    expect(event.opt).to.have.property('status', 'manual');
     expect(event.opt.list).to.deep.equal([
       {space: 'nameless', type: 'concrete', count: 3, classes: [
         {className: 'TimeScale', count: 1, ids: ['t']},

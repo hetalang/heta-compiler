@@ -15,6 +15,7 @@ const YAML = require('js-yaml'); // https://www.npmjs.com/package/js-yaml
 const { bugs } = require('../package');
 const colors = require('colors');
 const { printVersionMessage } = require('./print-version-message');
+const renderAuditReport = require('../src/audit/render-report');
 
 class CLILevelError extends Error {
   constructor(message) {
@@ -63,6 +64,7 @@ const logger = new Logger()
   .addTransport(new StdoutTransport(program.opts().logLevel))
   .addTransport(new LogTransport(program.opts().logLevel, logEntries));
 let logFilePath = null;
+let auditReport;
 
 async function main() {
   let args = program.args;   // target directory
@@ -158,6 +160,13 @@ async function main() {
       logger.warn('Audit skipped because of compilation errors.');
       return builder;
     }
+
+    const {defaultLogs} = builder.container;
+    auditReport = {
+      filePath: path.join(targetDirAbs, 'audit-report.md'),
+      logs: defaultLogs,
+      start: defaultLogs.length
+    };
     let auditConfig;
     if (typeof configFile === 'string') {
       logger.info(`Reading audit configuration file "${configFile}"...`);
@@ -177,9 +186,9 @@ async function main() {
     builder.audit(auditConfig);
 
     if (builder.container.hetaErrors().length > 0) {
-      logger.error('Audit finished with ERRORS!', {});
+      logger.error('Audit finished with ERRORS!', {auditFinished: true});
     } else {
-      logger.info('Audit finished with SUCCESS!', {});
+      logger.info('Audit finished with SUCCESS!', {auditFinished: true});
     }
   }
 
@@ -230,6 +239,15 @@ Promise.all([
       fs.writeFileSync(logFilePath, content);
     } catch (error) {
       process.stderr.write(`Cannot save log file "${logFilePath}": ${error.message}\n`);
+      process.exitCode = 1;
+    }
+  }
+  if (auditReport) {
+    const {filePath, logs, start} = auditReport;
+    try {
+      fs.writeFileSync(filePath, renderAuditReport(logs.slice(start)));
+    } catch (error) {
+      process.stderr.write(`Cannot save audit report "${filePath}": ${error.message}\n`);
       process.exitCode = 1;
     }
   }

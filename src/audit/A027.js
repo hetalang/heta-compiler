@@ -45,7 +45,7 @@ function checkA027({container, logger}, {options, description, severity}) {
   const summary = list.map(({space, id}) => `${space} / ${id}: Unused constant.`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A027] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A027', status, summary, list});
+    {auditCode: 'A027', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA027;

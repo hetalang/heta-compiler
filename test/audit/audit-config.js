@@ -1,5 +1,6 @@
 /* global describe, it, beforeEach, afterEach */
 const { expect } = require('chai');
+const {createHash} = require('node:crypto');
 const isolatedConfig = require('./isolated-config');
 const { spawnSync } = require('child_process');
 const fs = require('fs-extra');
@@ -60,9 +61,24 @@ describe('CLI audit configuration', () => {
     expect(result.stdout).not.to.include('Reading audit configuration file');
     const events = fs.readJsonSync(path.join(directory, 'build.log'));
     expect(events.find(({opt}) => opt?.auditCode === 'A001')?.opt.status).to.equal('fail');
+    const report = fs.readFileSync(path.join(directory, 'audit-report.md'), 'utf8');
+    const metadata = events.find(({opt}) => opt?.auditRun).opt.auditRun;
+    const hash = createHash('sha256').update(JSON.stringify(defaultConfig)).digest('hex');
+    expect(metadata.configHash).to.equal(hash);
+    expect(metadata.platformHash).to.equal(events.find(({opt}) => opt?.platformHash).opt.platformHash);
+    expect(report).to.match(/^# Audit report\n\nOverall status: \*\*FAIL\*\*\n\n- Checks: /);
+    expect(report).to.include(`- Audit configuration hash (SHA-256): ${hash}`);
+    expect(report).to.include(`- Started at (UTC): ${metadata.startedAt}`);
+    expect(report).not.to.include('## Audit log').and.not.to.include('Audit finished with ERRORS!');
+    expect(report).to.match(/## \[\+\] P001 — [^\n]+\n\nCheck: PASS\n\nSeverity: info/);
+    expect(report).to.include('\n\n## [+] P002 — ');
+    expect(report).to.match(/## \[-\] A001 — [^\n]+\n\nCheck: FAIL\n\nSeverity: error\n\n\S/);
+    expect(report).to.match(/## \[ \] M001 — [^\n]+\n\n- [^\n]+(?:\n- [^\n]+)*\n\nCheck: MANUAL\n\nSeverity: info\n\n```\n[^\n]+\n```/);
+    expect(report).not.to.include('\n---\n').and.not.to.include('### Details').and.not.to.include('### Questions');
   });
 
   it('uses the built-in profile for rules omitted from a partial file', () => {
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 1.0.0\nmodelVersion: 2.0.0\n');
     fs.writeFileSync(path.join(directory, 'partial.yml'), `automaticChecks:
   A002:
     description: Only require an ID
@@ -76,6 +92,11 @@ describe('CLI audit configuration', () => {
     const result = run('--audit', '--audit-config=partial.yml', '--log-mode=always');
     const events = fs.readJsonSync(path.join(directory, 'build.log'));
     const byCode = (code) => events.find(({opt}) => opt?.auditCode === code);
+    const overrides = YAML.load(fs.readFileSync(path.join(directory, 'partial.yml'), 'utf8'));
+    const effectiveConfig = {...defaultConfig, automaticChecks: {...defaultConfig.automaticChecks, ...overrides.automaticChecks}};
+    const metadata = events.find(({opt}) => opt?.auditRun).opt.auditRun;
+    expect(metadata).to.include({platformId: 'example', platformVersion: '1.0.0', modelVersion: '2.0.0', configPath: 'partial.yml'});
+    expect(metadata.configHash).to.equal(createHash('sha256').update(JSON.stringify(effectiveConfig)).digest('hex'));
     expect(byCode('A002').msg).to.equal('[A002] Only require an ID: PASS');
     expect(byCode('A003').msg).to.equal('[A003]: SKIPPED');
     expect(byCode('A004').opt.status).to.equal('fail');
@@ -160,6 +181,7 @@ describe('CLI audit configuration', () => {
       const result = run('--audit', '--audit-config=missing.yml', '--log-mode=always');
       expect(result.status, result.stdout + result.stderr).to.equal(2);
       expect(result.stdout).to.include('Audit skipped because of compilation errors.');
+      expect(fs.existsSync(path.join(directory, 'audit-report.md'))).to.equal(false);
       expect(result.stdout).not.to.include('Reading audit configuration file');
       expect(result.stdout).not.to.include('Cannot read audit configuration');
       expect(result.stdout).not.to.include('[A002]');
@@ -268,6 +290,8 @@ describe('CLI audit configuration', () => {
     expect(a021.msg).to.include('Check selected component fields');
     const constants = a021.opt.list.find((item) => item.space === 'nameless').Const;
     expect(constants).to.deep.equal({title: ['k'], 'aux.doi': ['k']});
+    const report = fs.readFileSync(path.join(directory, 'audit-report.md'), 'utf8');
+    expect(report).to.include('Severity: info\n\n```\nnameless / Const / title: k\nnameless / Const / aux.doi: k\n```');
   });
 
   it('runs A003 with the configured version formats', () => {

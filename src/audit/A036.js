@@ -35,7 +35,7 @@ function checkA036({container, logger}, {options, description, severity}) {
   const summary = list.map((item) => `${identifierLocation(item)}: Does not match ${pattern}.`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A036] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A036', status, summary, list});
+    {auditCode: 'A036', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA036;

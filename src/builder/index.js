@@ -184,7 +184,7 @@ class Builder {
       // 3.5 Get platform hash
       // creates temporal canonical representation and make hash
       let canonicalFull = this.container.makeCanonicalFull();
-      this.logger.info(`Platform hash: ${canonicalFull[0].hashSum}`);
+      this.logger.info(`Platform hash: ${canonicalFull[0].hashSum}`, {platformHash: canonicalFull[0].hashSum});
 
       // 4. Binding
       this.logger.info('Setting references in elements, total length ' + this.container.length);

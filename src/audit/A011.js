@@ -73,7 +73,7 @@ function checkA011({container, logger}, {options, description, severity}) {
   ).join('\n');
   logger.log(status === 'pass' ? 'info' : severity,
     `[A011] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A011', status, summary, list});
+    {auditCode: 'A011', description, status, summary, list});
 }
 
 module.exports = checkA011;

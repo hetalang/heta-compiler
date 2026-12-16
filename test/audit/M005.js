@@ -20,7 +20,7 @@ describe('M005 model units summary', () => {
     builder.audit(isolatedConfig({}));
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'M005');
     expect(event.level).to.equal('info');
-    expect(event.opt).not.to.have.property('status');
+    expect(event.opt).to.have.property('status', 'manual');
     expect(event.opt.list.filter(({className}) => className === 'Species').map(({quantity, count}) => [quantity, count]))
       .to.deep.equal([['concentration', 2], ['concentration', 1], ['amount', 1]]);
     expect(event.opt.list.find(({count}) => count === 2).components).to.deep.equal([

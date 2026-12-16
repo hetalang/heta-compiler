@@ -36,7 +36,7 @@ function checkA032({container, logger}, {options, description, severity}) {
   const summary = list.map(({space, id}) => `${space} / ${id}: No model assignments use this switcher.`).join('\n');
   logger.log(status === 'fail' ? severity : 'info',
     `[A032] ${description}: ${status.toUpperCase()}` + (summary ? `\n${summary}` : ''),
-    {auditCode: 'A032', status, summary, list});
+    {auditCode: 'A032', description, status, summary, details: summary, list});
 }
 
 module.exports = checkA032;
