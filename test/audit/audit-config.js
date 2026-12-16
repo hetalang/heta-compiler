@@ -67,8 +67,23 @@ describe('CLI audit configuration', () => {
     expect(metadata.configHash).to.equal(hash);
     expect(metadata.platformHash).to.equal(events.find(({opt}) => opt?.platformHash).opt.platformHash);
     expect(report).to.match(/^# Audit report\n\nOverall status: \*\*FAIL\*\*\n\n- Checks: /);
-    expect(report).to.include(`- Audit configuration hash (SHA-256): ${hash}`);
-    expect(report).to.include(`- Started at (UTC): ${metadata.startedAt}`);
+    expect(report).to.include([
+      `- Started at (UTC): ${metadata.startedAt}`,
+      `- Heta Compiler version: ${metadata.compilerVersion}`,
+      '',
+      '<!-- -->',
+      '',
+      '- Audit configuration ID: heta-default-audit',
+      '- Audit configuration path: —',
+      `- Audit configuration hash (SHA-256): ${hash}`,
+      '',
+      '<!-- -->',
+      '',
+      '- Platform ID: example',
+      '- Platform version: —',
+      `- Platform hash (SHA-256): ${metadata.platformHash}`
+    ].join('\n'));
+    expect(report).not.to.include('Model version');
     expect(report).not.to.include('## Audit log').and.not.to.include('Audit finished with ERRORS!');
     expect(report).to.match(/## \[\+\] P001 — [^\n]+\n\nCheck: PASS\n\nSeverity: info/);
     expect(report).to.include('\n\n## [+] P002 — ');
@@ -78,7 +93,7 @@ describe('CLI audit configuration', () => {
   });
 
   it('uses the built-in profile for rules omitted from a partial file', () => {
-    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 1.0.0\nmodelVersion: 2.0.0\n');
+    fs.writeFileSync(path.join(directory, 'platform.yml'), 'id: example\nversion: 1.0.0\n');
     fs.writeFileSync(path.join(directory, 'partial.yml'), `automaticChecks:
   A002:
     description: Only require an ID
@@ -95,7 +110,7 @@ describe('CLI audit configuration', () => {
     const overrides = YAML.load(fs.readFileSync(path.join(directory, 'partial.yml'), 'utf8'));
     const effectiveConfig = {...defaultConfig, automaticChecks: {...defaultConfig.automaticChecks, ...overrides.automaticChecks}};
     const metadata = events.find(({opt}) => opt?.auditRun).opt.auditRun;
-    expect(metadata).to.include({platformId: 'example', platformVersion: '1.0.0', modelVersion: '2.0.0', configPath: 'partial.yml'});
+    expect(metadata).to.include({platformId: 'example', platformVersion: '1.0.0', configPath: 'partial.yml'});
     expect(metadata.configHash).to.equal(createHash('sha256').update(JSON.stringify(effectiveConfig)).digest('hex'));
     expect(byCode('A002').msg).to.equal('[A002] Only require an ID: PASS');
     expect(byCode('A003').msg).to.equal('[A003]: SKIPPED');

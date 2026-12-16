@@ -39,22 +39,25 @@ function renderOverview(events, metadata = {}) {
   else if (counts.manual) status = 'MANUAL REVIEW REQUIRED';
   else if (counts.pass) status = 'PASS';
 
-  const fields = [
-    ['Started at (UTC)', metadata.startedAt],
-    ['Platform ID', metadata.platformId],
-    ['Platform version', metadata.platformVersion],
-    ['Model version', metadata.modelVersion],
-    ['Platform hash (SHA-256)', metadata.platformHash],
-    ['Heta Compiler version', metadata.compilerVersion],
-    ['Audit configuration ID', metadata.configId],
-    ['Audit configuration path', metadata.configPath],
-    ['Audit configuration hash (SHA-256)', metadata.configHash]
+  const groups = [
+    [
+      `Checks: ${counts.pass} passed, ${counts.fail} failed, ${counts.skipped} skipped, ${counts.manual} manual`,
+      `Started at (UTC): ${metadata.startedAt ?? '—'}`,
+      `Heta Compiler version: ${metadata.compilerVersion ?? '—'}`
+    ],
+    [
+      `Audit configuration ID: ${metadata.configId ?? '—'}`,
+      `Audit configuration path: ${metadata.configPath ?? '—'}`,
+      `Audit configuration hash (SHA-256): ${metadata.configHash ?? '—'}`
+    ],
+    [
+      `Platform ID: ${metadata.platformId ?? '—'}`,
+      `Platform version: ${metadata.platformVersion ?? '—'}`,
+      `Platform hash (SHA-256): ${metadata.platformHash ?? '—'}`
+    ]
   ];
-  const metadataLines = [
-    `- Checks: ${counts.pass} passed, ${counts.fail} failed, ${counts.skipped} skipped, ${counts.manual} manual`,
-    ...fields.map(([label, value]) => `- ${label}: ${value ?? '—'}`)
-  ];
-  return `Overall status: **${status}**\n\n${metadataLines.join('\n')}`;
+  const lists = groups.map((lines) => lines.map((line) => `- ${line}`).join('\n'));
+  return `Overall status: **${status}**\n\n${lists.join('\n\n<!-- -->\n\n')}`;
 }
 
 function renderAuditReport(events) {

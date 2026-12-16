@@ -37,7 +37,6 @@ function runAudit(builder, overrides = {}) {
       startedAt: new Date().toISOString(),
       platformId: builder.id,
       platformVersion: builder.version,
-      modelVersion: builder.modelVersion,
       platformHash,
       compilerVersion,
       configId: config?.id,
