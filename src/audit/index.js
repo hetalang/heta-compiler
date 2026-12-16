@@ -1,4 +1,5 @@
 module.exports = {
+  A000: require('./A000'),
   A001: require('./A001'),
   A002: require('./A002'),
   A003: require('./A003'),

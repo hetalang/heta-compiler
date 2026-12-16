@@ -17,7 +17,7 @@ preflightChecks:
 
 automaticChecks:
   A000:
-    description: Required non-empty project files
+    description: Build must complete without errors
     severity: error
     options: {}
 
@@ -190,6 +190,11 @@ automaticChecks:
     options:
       checkNameless: false
 
+  A027:
+    description: All constants must be used in model expressions or configurations
+    severity: warn
+    options: {}
+
   A028:
     description: Species must participate in at least one reaction
     severity: info
@@ -257,6 +262,8 @@ manualChecks:
   M004:
     description: Constants grouped by source method
     enabled: true
+    options:
+      path: aux.method
     questions:
       - Are the parameter source methods correctly specified?
       - Are assumed parameter values adequately justified?

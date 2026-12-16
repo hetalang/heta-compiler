@@ -42,7 +42,8 @@
       "properties": {
         "description": { "type": "string" },
         "enabled": { "type": "boolean" },
-        "questions": { "type": "array", "items": { "type": "string" } }
+        "questions": { "type": "array", "items": { "type": "string" } },
+        "options": { "type": "object" }
       }
     }
   }

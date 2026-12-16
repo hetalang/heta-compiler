@@ -28,7 +28,7 @@ describe('P001 running compiler version', () => {
     expect(events[0].level).to.equal('error');
     expect(events[0].opt).to.include({auditCode: 'P001', status: 'fail', version, builderVersion: required});
     expect(events[0].msg).to.include('FAIL\n').and.to.include(required);
-    expect(events.slice(0, 3).map(({opt}) => opt.auditCode)).to.deep.equal(['P001', 'P002', 'A001']);
+    expect(events.slice(0, 3).map(({opt}) => opt.auditCode)).to.deep.equal(['P001', 'P002', 'A000']);
   });
 
   it('skips an ignored rule and rejects invalid version ranges on active rules', () => {

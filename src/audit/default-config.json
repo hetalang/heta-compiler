@@ -16,6 +16,11 @@
     }
   },
   "automaticChecks": {
+    "A000": {
+      "description": "Build must complete without errors",
+      "severity": "error",
+      "options": {}
+    },
     "A001": {
       "description": "Required non-empty project files",
       "severity": "error",
@@ -328,6 +333,9 @@
     "M004": {
       "description": "Constants grouped by source method",
       "enabled": true,
+      "options": {
+        "path": "aux.method"
+      },
       "questions": [
         "Are the parameter source methods correctly specified?",
         "Are assumed parameter values adequately justified?",
