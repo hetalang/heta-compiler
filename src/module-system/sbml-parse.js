@@ -635,15 +635,14 @@ function reactionToQ(x){
     actors1 = [];
   }
 
-  // modifiers
-  let modifiers1 = (x.elements?.find((y) => y.name === 'listOfModifiers')?.elements || [])
-    .filter((y) => y.name === 'modifierSpeciesReference')
-    .map((y) => {
-      return { target: y.attributes?.species };
-    });
-
   q.actors = actors0.concat(actors1);
-  q.modifiers = modifiers1;
+  const listOfModifiers = x.elements?.find((y) => y.name === 'listOfModifiers');
+  // An absent list lets the builder infer modifiers from the kinetic law.
+  if (listOfModifiers) {
+    q.modifiers = (listOfModifiers.elements ?? [])
+      .filter((y) => y.name === 'modifierSpeciesReference')
+      .map((y) => ({target: y.attributes?.species}));
+  }
 
   // add reaction q
   qArr.push(q);

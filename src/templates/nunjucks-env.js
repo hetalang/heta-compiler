@@ -95,7 +95,7 @@ function _toHetaDict(component = {}) {
   if (_hasHetaLength(component.actors)) {
     add('actors', component.actors);
   }
-  if (Array.isArray(component.modifiers) && component.modifiers.length > 0) {
+  if (Array.isArray(component.modifiers)) {
     add('modifiers', _toHetaArray(component.modifiers));
   }
   add('reversible', component.reversible, component.reversible === false);

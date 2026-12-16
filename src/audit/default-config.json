@@ -270,6 +270,11 @@
       "severity": "info",
       "options": {}
     },
+    "A030": {
+      "description": "Explicit reaction modifiers must match rate dependencies",
+      "severity": "info",
+      "options": {}
+    },
     "A031": {
       "description": "All records must be used in model expressions or configurations",
       "severity": "info",

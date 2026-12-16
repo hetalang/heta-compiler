@@ -3,7 +3,7 @@ const {expect} = require('chai');
 const {Builder} = require('../../src');
 const isolatedConfig = require('./isolated-config');
 
-describe('M002 declared reaction modifiers', () => {
+describe('M002 reaction modifiers', () => {
   it('shows all reactions with participant and modifier compartments', () => {
     const source = [
       {action: 'setNS', space: 'template', type: 'abstract'},
@@ -24,13 +24,13 @@ describe('M002 declared reaction modifiers', () => {
       'nameless / transport [membrane]: S_ext [ext] → S_cyt [cyt]',
       '  modifiers: carrier [membrane]',
       'nameless / other: S_ext [ext] → S_cyt [cyt]',
-      '  modifiers: —',
+      '  modifiers: ATP [cyt]',
       'template / example: — ↔ —',
       '  modifiers: —'
     ]);
     expect(event.opt.list.map(({id, modifiers}) => ({id, modifiers}))).to.deep.equal([
       {id: 'transport', modifiers: [{id: 'carrier', compartment: 'membrane'}]},
-      {id: 'other', modifiers: []},
+      {id: 'other', modifiers: [{id: 'ATP', compartment: 'cyt'}]},
       {id: 'example', modifiers: []}
     ]);
   });

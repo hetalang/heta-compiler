@@ -207,6 +207,13 @@ class Builder {
       return this;
     }
 
+    for (const namespace of this.container.namespaceStorage.values()) {
+      if (namespace.isAbstract) continue;
+      for (const reaction of namespace.selectByInstanceOf('Reaction')) {
+        reaction.inferModifiers();
+      }
+    }
+
     // 7. Units checking
     if (this.options.unitsCheck) {
       this.logger.info('Checking unit\'s consistency.');

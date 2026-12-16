@@ -1,6 +1,21 @@
 /* global describe, it */
 const { expect } = require('chai');
 const { SBMLParse } = require('../../src/module-system/sbml-parse');
+
+describe('SBML reaction modifiers', () => {
+  it('preserves explicit modifier lists and leaves absent lists for inference', () => {
+    const xml = `<sbml><model><listOfReactions>
+      <reaction id="automatic"/>
+      <reaction id="empty"><listOfModifiers/></reaction>
+      <reaction id="manual"><listOfModifiers><modifierSpeciesReference species="E"/></listOfModifiers></reaction>
+    </listOfReactions></model></sbml>`;
+    const reactions = SBMLParse(xml).filter(({class: className}) => className === 'Reaction');
+    expect(reactions.map(({id}) => id)).to.deep.equal(['automatic', 'empty', 'manual']);
+    expect(reactions[0]).not.to.have.property('modifiers');
+    expect(reactions[1].modifiers).to.deep.equal([]);
+    expect(reactions[2].modifiers).to.deep.equal([{target: 'E'}]);
+  });
+});
 const fs = require('fs');
 const path = require('path');
 

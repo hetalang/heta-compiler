@@ -65,7 +65,9 @@ function _toDeepPaths(o){
     let searchArray = /^(.+)\[\]$/;
     if (searchArray.test(key)) { // checking if path looks like this "one.two.three[]"
       var keyClean = key.match(searchArray)[1];
-      var valueClean = value.toString().split(';').filter((x) => x.trim() !== '');
+      var valueClean = keyClean === 'modifiers' && value === '[]'
+        ? []
+        : value.toString().split(';').filter((x) => x.trim() !== '');
     } else {
       keyClean = key;
       valueClean = value;

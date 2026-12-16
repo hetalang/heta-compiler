@@ -28,6 +28,7 @@ module.exports = {
   A027: require('./A027'),
   A028: require('./A028'),
   A029: require('./A029'),
+  A030: require('./A030'),
   A031: require('./A031'),
   A032: require('./A032'),
   A033: require('./A033'),

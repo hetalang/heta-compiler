@@ -197,6 +197,10 @@ automaticChecks:
     description: Constants must have non-negative values
     severity: warn
     options: {}
+  A030:
+    description: Explicit reaction modifiers must match rate dependencies
+    severity: error
+    options: {}
   A031:
     description: All records must be used in model expressions or configurations
     severity: info
