@@ -57,10 +57,12 @@ describe('CLI audit configuration', () => {
 
   it('uses the built-in profile when --audit is given without a configured path', () => {
     const result = run('--audit', '--log-mode=always');
-    expect(result.status, result.stdout + result.stderr).to.equal(2);
+    expect(result.status, result.stdout + result.stderr).to.equal(0);
     expect(result.stdout).not.to.include('Reading audit configuration file');
     const events = fs.readJsonSync(path.join(directory, 'build.log'));
-    expect(events.find(({opt}) => opt?.auditCode === 'A001')?.opt.status).to.equal('fail');
+    const failedCheck = events.find(({opt}) => opt?.auditCode === 'A001');
+    expect(failedCheck.level).to.equal('info');
+    expect(failedCheck.opt.status).to.equal('fail');
     const report = fs.readFileSync(path.join(directory, 'audit-report.md'), 'utf8');
     const metadata = events.find(({opt}) => opt?.auditRun).opt.auditRun;
     const hash = createHash('sha256').update(JSON.stringify(defaultConfig)).digest('hex');
@@ -87,7 +89,7 @@ describe('CLI audit configuration', () => {
     expect(report).not.to.include('## Audit log').and.not.to.include('Audit finished with ERRORS!');
     expect(report).to.match(/## \[\+\] P001 — [^\n]+\n\nCheck: PASS\n\nSeverity: info/);
     expect(report).to.include('\n\n## [+] P002 — ');
-    expect(report).to.match(/## \[-\] A001 — [^\n]+\n\nCheck: FAIL\n\nSeverity: error\n\n\S/);
+    expect(report).to.match(/## \[\+\] A001 — [^\n]+\n\nCheck: FAIL\n\nSeverity: info\n\n\S/);
     expect(report).to.match(/## \[ \] M001 — [^\n]+\n\n- [^\n]+(?:\n- [^\n]+)*\n\nCheck: MANUAL\n\nSeverity: info\n\n```\n[^\n]+\n```/);
     expect(report).not.to.include('\n---\n').and.not.to.include('### Details').and.not.to.include('### Questions');
   });
@@ -115,7 +117,8 @@ describe('CLI audit configuration', () => {
     expect(byCode('A002').msg).to.equal('[A002] Only require an ID: PASS');
     expect(byCode('A003').msg).to.equal('[A003]: SKIPPED');
     expect(byCode('A004').opt.status).to.equal('fail');
-    expect(result.status).to.equal(2);
+    expect(byCode('A004').level).to.equal('info');
+    expect(result.status).to.equal(0);
   });
 
   it('uses the default profile when Builder.audit is called without options', () => {
@@ -276,7 +279,7 @@ describe('CLI audit configuration', () => {
     expect(errors.every((event) => event.opt.params && event.opt.keyword)).to.equal(true);
   });
 
-  it('warns about unregistered automatic check IDs and still runs registered checks', () => {
+  it('reports unregistered automatic check IDs at info by default and still runs registered checks', () => {
     const builder = new Builder({id: 'example'}).audit(isolatedConfig({
       automaticChecks: {
         A0333: {severity: 'error', options: {}},
@@ -284,11 +287,11 @@ describe('CLI audit configuration', () => {
       }
     }));
     const logs = builder.container.defaultLogs;
-    const warning = logs.find(({opt}) => opt?.diagnosticCode === 'AUDIT_CONFIG_UNKNOWN_CHECK');
-    expect(warning.level).to.equal('warn');
-    expect(warning.opt).to.include({auditCode: 'P002', status: 'fail'});
-    expect(warning.opt.list).to.deep.equal([{path: 'automaticChecks.A0333', checkId: 'A0333'}]);
-    expect(warning.msg).to.include('automaticChecks.A0333');
+    const result = logs.find(({opt}) => opt?.diagnosticCode === 'AUDIT_CONFIG_UNKNOWN_CHECK');
+    expect(result.level).to.equal('info');
+    expect(result.opt).to.include({auditCode: 'P002', status: 'fail'});
+    expect(result.opt.list).to.deep.equal([{path: 'automaticChecks.A0333', checkId: 'A0333'}]);
+    expect(result.msg).to.include('automaticChecks.A0333');
     expect(logs.find(({opt}) => opt?.auditCode === 'A002').opt.status).to.equal('pass');
     expect(builder.logger.hasErrors).to.equal(false);
   });

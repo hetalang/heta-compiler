@@ -4,8 +4,10 @@ const program = new Command();
 const fs = require('fs-extra');
 const path = require('path');
 const { prompt } = require('inquirer');
+const YAML = require('js-yaml');
 const pkg = require('../package');
 const { copyInitAsset } = require('./init-assets');
+const defaultAuditConfig = require('../src/audit/default-config.json');
 
 // for the development of JSON schema
 // we use https://docs.npmjs.com/files/package.json
@@ -24,6 +26,7 @@ const defaultPlatform = {
   //private: false,
   contributors: [],
   builderVersion: oldestVersion,
+  auditConfig: 'audit.yml',
   options: {
     debug: false,
     unitsCheck: false
@@ -122,6 +125,7 @@ if (opts.silent) {
   let json = JSON.stringify(platform, null, 2);
   let yaml = json.replace(/"/g, '');
   fs.writeFileSync(filePath, yaml);
+  writeAuditConfig();
 
   console.log('Platform template is created in silent mode.');
   console.log('DONE.');
@@ -140,7 +144,8 @@ let questions = [
 prompt(questions)
   .then((answers) => {
     let platform = Object.assign({
-      builderVersion: defaultPlatform.builderVersion
+      builderVersion: defaultPlatform.builderVersion,
+      auditConfig: defaultPlatform.auditConfig
     }, answers);
     platform.options = answers.options
       ? defaultPlatform.options
@@ -258,6 +263,7 @@ prompt(questions)
     let json = JSON.stringify(platform, null, 2);
     let yaml = json.replace(/"/g, '');
     fs.writeFileSync(filePath, yaml);
+    writeAuditConfig();
     // saving .gitignore
     copyInitAsset(
       'template.gitignore',
@@ -274,3 +280,12 @@ prompt(questions)
     console.log('DONE.');
     process.exit(0);
   });
+
+function writeAuditConfig() {
+  const auditPath = path.join(targetDir, defaultPlatform.auditConfig);
+  try {
+    fs.writeFileSync(auditPath, YAML.dump(defaultAuditConfig), {flag: 'wx'});
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+  }
+}

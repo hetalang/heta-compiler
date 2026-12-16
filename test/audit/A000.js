@@ -20,7 +20,7 @@ describe('A000 build errors', () => {
     builder.logger.error('Build error.', {diagnosticCode: 'INVALID_PROPERTY'});
     checkA000(builder, config, {buildErrors: builder.container.hetaErrors()});
     const event = builder.container.defaultLogs.find(({opt}) => opt?.auditCode === 'A000');
-    expect(event.level).to.equal('error');
+    expect(event.level).to.equal('info');
     expect(event.opt.status).to.equal('fail');
     expect(event.opt.list).to.deep.equal([{diagnosticCode: 'INVALID_PROPERTY', message: 'Build error.'}]);
   });

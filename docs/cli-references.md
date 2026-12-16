@@ -91,7 +91,7 @@ heta build y:/my-platform
 
 ## "heta init" command
 
-`heta init` creates template files for a QSP platform. Running the command without options will create template in current working directory. You can set another directory for creating template using optional path **[dir]** at the end of command line.
+`heta init` creates template files for a QSP platform in the current working directory or in **[dir]**. The template includes `audit.yml` for the experimental `heta build --audit` option.
 
 After running the command a developer should answer a series of questions about the initialized platform in prompt mode. To use the default settings without prompts use `--silent` option.
 

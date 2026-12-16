@@ -4,26 +4,26 @@
   "preflightChecks": {
     "P001": {
       "description": "Running Heta Compiler version must satisfy the audit requirement",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "builderVersion": "*"
       }
     },
     "P002": {
       "description": "Configured audit rules must be registered",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     }
   },
   "automaticChecks": {
     "A000": {
       "description": "Build must complete without errors",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A001": {
       "description": "Required non-empty project files",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "files": [
           [
@@ -40,7 +40,7 @@
     },
     "A002": {
       "description": "Required platform metadata fields",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "paths": [
           "id",
@@ -53,7 +53,7 @@
     },
     "A003": {
       "description": "Valid platform version format",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "formats": [
           "semver",
@@ -64,12 +64,12 @@
     },
     "A004": {
       "description": "Unit consistency checking must be enabled",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A005": {
       "description": "Platform must support required Heta Compiler versions",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "versions": [
           "0.12.4"
@@ -78,7 +78,7 @@
     },
     "A006": {
       "description": "Required model export formats",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "formats": [
           "dynms",
@@ -89,17 +89,17 @@
     },
     "A007": {
       "description": "Components must not be implicitly replaced",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A008": {
       "description": "Model time units must be explicitly defined",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A009": {
       "description": "Model source files must be located in a single directory",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "allowedSourceDirs": [
           "src",
@@ -109,7 +109,7 @@
     },
     "A010": {
       "description": "Exports must complete without warnings",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A011": {
@@ -125,7 +125,7 @@
     },
     "A012": {
       "description": "Mathematical expressions must not contain explicit domain errors",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "checks": [
           "division-by-zero",
@@ -137,12 +137,12 @@
     },
     "A013": {
       "description": "All model components must have valid and consistent units",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A014": {
       "description": "All model components must have valid unit terms",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A016": {
@@ -157,7 +157,7 @@
     },
     "A017": {
       "description": "Reaction modifiers should belong to compartments involved in the reaction",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A018": {
@@ -178,7 +178,7 @@
     },
     "A020": {
       "description": "Source method follows vocabulary",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "path": "aux.method",
         "allowedValues": [
@@ -190,7 +190,7 @@
     },
     "A021": {
       "description": "Required fields for model components",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "Const": [
           "title",
@@ -222,14 +222,14 @@
     },
     "A022": {
       "description": "Limit mathematical expression dependency depth",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "maxDepth": 5
       }
     },
     "A023": {
       "description": "Identifiers must be unique within their scope regardless of letter case",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "checkComponents": true,
         "checkNamespaces": true,
@@ -240,7 +240,7 @@
     },
     "A024": {
       "description": "Identifiers must not conflict between components, units and functions",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A025": {
@@ -250,14 +250,14 @@
     },
     "A026": {
       "description": "Namespaces must not be empty",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "checkNameless": false
       }
     },
     "A027": {
       "description": "All constants must be used in model expressions or configurations",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A028": {
@@ -267,7 +267,7 @@
     },
     "A029": {
       "description": "Constants must have non-negative values",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A031": {
@@ -277,22 +277,22 @@
     },
     "A032": {
       "description": "All switchers must be used in model assignments",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A033": {
       "description": "All assignment scopes must reference declared switchers",
-      "severity": "error",
+      "severity": "info",
       "options": {}
     },
     "A034": {
       "description": "All processes and reactions must affect at least one model component",
-      "severity": "warn",
+      "severity": "info",
       "options": {}
     },
     "A035": {
       "description": "Model identifiers must not use forbidden names",
-      "severity": "error",
+      "severity": "info",
       "options": {
         "identifiers": [
           "temp",
@@ -304,7 +304,7 @@
     },
     "A036": {
       "description": "Model identifiers must follow naming conventions",
-      "severity": "warn",
+      "severity": "info",
       "options": {
         "pattern": "^[a-zA-Z](?:[a-zA-Z0-9_]*[a-zA-Z0-9])?$"
       }
