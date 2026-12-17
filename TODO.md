@@ -32,10 +32,6 @@
 - update libs
   - mathjs => 12.4.3 => 13.2.3 => 14.3.1
 
-## features
-
-- automatic creation of modifiers in SBML
-
 ## ideas
 
 - Decide whether to add complete expression type checking (boolean/numeric) with inferred function argument types or introduce type coercion; assess SBML compatibility and export semantics.

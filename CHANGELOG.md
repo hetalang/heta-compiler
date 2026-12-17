@@ -2,14 +2,17 @@
 
 ## 0.12.4
 
-- Added diagnostic codes and context to model, configuration, import, and export errors and warnings; `HetaLevelError` now requires a diagnostic code.
-- Improved error handling and added checks for modules, expressions, and units.
-- Added `heta --dynms-version` to report the bundled DynMS format version without building a model; the option is listed in `heta help`.
-- Added the CLI `--log-format` option to write logs in text or JSON format.
-- Corrected the definition of the core `litre` unit to `(1e-1 metre)^3`.
-- Fixed **Matlab export** of `add` and `multiply` expressions with more than two arguments.
-- Fixed **mrgsolve export**: `ln(x)` now emits the C++ `log(x)` function, and `logbase(x, base)` is enclosed in parentheses.
-- Fixed **DynMS export** of concentration species affected by processes to account for compartment size, consistent with Julia export.
+- Added diagnostic codes and context to build messages and improved validation of modules, expressions, and units.
+- Added `--log-format` for text or JSON build logs and `heta --dynms-version` to show the bundled DynMS version.
+- The CLI now reports unknown commands and suggests corrections for typos.
+- Added experimental model auditing with `heta build --audit` and a Markdown report.
+- Reaction modifiers are now inferred from rate expressions when omitted, including in SBML imports.
+- Allowed function arguments in conditional expressions and rejected duplicate argument names.
+- Corrected the built-in `litre` unit to `(0.1 metre)^3`.
+- Fixed multi-argument `add` and `multiply` in MATLAB and SimBiology exports.
+- Fixed logarithm export for mrgsolve and compartment scaling for concentration species in DynMS.
+- Fixed the `heta` command for WinGet installations without administrator rights.
+- Updated dependencies to address known security vulnerabilities.
 
 ## 0.12.3
 

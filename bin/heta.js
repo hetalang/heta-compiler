@@ -45,6 +45,7 @@ if (subcommands.has(command)) {
     .description('Create template platform files in directory.');
   program.addHelpCommand();
   program.action(() => {
+    if (program.args.length > 0) program.unknownCommand();
     if (program.opts().dynmsVersion) {
       console.log(dynmsVersion);
     }
