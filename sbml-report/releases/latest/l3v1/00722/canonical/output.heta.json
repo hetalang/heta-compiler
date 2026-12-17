@@ -3,9 +3,9 @@
     "action": "hasMeta",
     "generator": {
       "name": "heta-compiler",
-      "version": "0.12.3"
+      "version": "0.12.4"
     },
-    "created": "2026-10-26T11:50:45.641Z",
+    "created": "2026-12-17T10:34:57.664Z",
     "format": "JSON",
     "canonical": true,
     "hashSum": "22c7738bfa23da3a8258ed957b7ddb0199f53c26287988ee0c08f0fe883a3511",

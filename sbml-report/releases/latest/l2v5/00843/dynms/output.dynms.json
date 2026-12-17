@@ -3,9 +3,9 @@
   "dynms": "0.2.2",
   "generator": {
     "name": "heta-compiler",
-    "version": "0.12.3"
+    "version": "0.12.4"
   },
-  "created": "2026-10-26T12:00:46.562Z",
+  "created": "2026-12-17T10:52:01.411Z",
   "license": "UNLICENSED",
   "models": [
     {
@@ -91,7 +91,11 @@
           },
           "title": "S4",
           "derivative": {
-            "expr": "S4_proc",
+            "expr": [
+              "Multiply",
+              "S4_proc",
+              "C"
+            ],
             "format": "math-json"
           }
         }
