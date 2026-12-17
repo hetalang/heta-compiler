@@ -1,0 +1,51 @@
+name: Build macOS Intel binary
+
+on:
+  workflow_dispatch:
+  # A build tag can launch this workflow from a branch outside the default branch.
+  push:
+    tags: ['build-macos-intel-*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26.5.0
+          architecture: x64
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build and smoke-test the standalone CLI
+        run: npm run sea
+
+      - name: Package the Intel binary
+        working-directory: dist
+        run: |
+          test "$(lipo -archs heta-compiler)" = x86_64
+          codesign --verify --strict heta-compiler
+          version=$(node -p "require('../package.json').version")
+          test "$(./heta-compiler --version)" = "$version"
+
+          archive=heta-compiler-macos-x64.tar.gz
+          COPYFILE_DISABLE=1 tar -czf "$archive" heta-compiler
+          checksum=$(shasum -a 256 "$archive")
+          {
+            printf 'Heta Compiler `%s` from commit `%s`\n\n' "$version" "$GITHUB_SHA"
+            printf 'SHA-256 `%s`\n' "$checksum"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the release archive
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/heta-compiler-macos-x64.tar.gz
+          archive: false
+          if-no-files-found: error
