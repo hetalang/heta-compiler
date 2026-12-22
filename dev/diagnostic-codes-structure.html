@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Diagnostic code structure</title>
+  <link rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+  <div id="main">
+    <p><a href="index.html">JavaScript API</a></p>
+    <section><article><h1>Diagnostic code structure</h1>
+<p>This draft organizes diagnostic codes into sections and subsections. A code may appear in more than one subsection when it is relevant to different stages of compilation. An asterisk (*) marks codes included in more than one subsection.</p>
+<p>The <code>opt</code> fields list the maximum known context at creation or logging, including context added by handlers. Apart from <code>diagnosticCode</code>, fields may be absent or undefined, and not all fields necessarily occur in the same event.</p>
+<h2>1. Initial file reading</h2>
+<blockquote>
+<p>Reserved for diagnostics related to reading the initial files. This section is currently empty.</p>
+</blockquote>
+<h2>2. Platform initialization</h2>
+<h3>Platform declaration structure and properties</h3>
+<ul>
+<li>
+<p><code>PLATFORM_DECLARATION_INVALID_PROPERTY_TYPE</code> - A value in the platform declaration has a different type than required by the schema.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>PLATFORM_DECLARATION_INVALID_VALUE</code> - A platform declaration property has an invalid value.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>PLATFORM_DECLARATION_MISSING_PROPERTY</code> - A required platform declaration property is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>PLATFORM_DECLARATION_UNKNOWN_PROPERTY</code> - A platform declaration contains an unknown property.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Compiler version requirements</h3>
+<ul>
+<li>
+<p><code>INCOMPATIBLE_COMPILER_VERSION</code> - The running compiler version does not satisfy the platform requirement.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>range</code>, <code>version</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_COMPILER_VERSION_REQUIREMENT</code> - The platform compiler-version requirement is not a valid version range.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>range</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Export configuration</h3>
+<ul>
+<li>
+<p><code>ABSOLUTE_EXPORT_PATH</code> The export file path is absolute instead of relative.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filepath</code>, <code>itemIndex</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>EXPORT_NO_MATCHING_NAMESPACES</code> - No namespaces match the export selection.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>filter</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/abstract-export/index.js">src/abstract-export/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_EXPORT_CONFIGURATION</code> - One or more export configuration properties are invalid.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>errors</code>, <code>action</code>, <code>path</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/abstract-export/index.js">src/abstract-export/index.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNKNOWN_EXPORT_FORMAT</code> - The requested export format is unknown.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>itemIndex</code>, <code>action</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SBML_UNSUPPORTED_VERSION</code> - The requested SBML export version is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>version</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/sbml-export/index.js">src/sbml-export/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2>3. Module loading and parsing</h2>
+<h3>Module paths and availability</h3>
+<ul>
+<li>
+<p><code>INVALID_MODULE_SOURCE</code> - An include source is missing, empty, or not a string.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>source</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>ABSOLUTE_MODULE_PATH</code> - An included module path is absolute instead of relative.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>source</code>, <code>target</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNAVAILABLE_MODULE</code> - A referenced module file is unavailable.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>systemCode</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Module types and syntax</h3>
+<ul>
+<li>
+<p><code>MODULE_PROCESSING_ERROR</code> - Module processing failed; the cause may be in the module or the application.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>stack</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MODULE_SYNTAX_ERROR</code> - A Heta, JSON, YAML, or SBML XML module has invalid syntax.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>coordinate</code> (JSON), <code>location</code> (Heta or YAML, when available).</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/heta-module.js">src/module-system/heta-module.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/json-module.js">src/module-system/json-module.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/yaml-module.js">src/module-system/yaml-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_MODULE_TYPE</code> - The requested module type is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>type</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Module includes and dependencies</h3>
+<ul>
+<li><code>CIRCULAR_MODULE_INCLUDES</code> - Module includes contain a circular dependency.
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>circular</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Table modules</h3>
+<ul>
+<li>
+<p><code>TABLE_CONFLICTING_OPTIONS</code> - The same table sheet is included with conflicting reading options.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>sheet</code>, <code>previousOptions</code>, <code>options</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/index.js">src/module-system/index.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>TABLE_INVALID_HEADER</code> - A table header is not a valid property path.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>header</code>, <code>part</code>, <code>sheet</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/table-module.js">src/module-system/table-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>TABLE_INVALID_OMIT_ROWS_OPTION</code> - The table omitRows option is not a non-negative integer.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>path</code>, <code>value</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/table-module.js">src/module-system/table-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>TABLE_INVALID_SHEET_OPTION</code> - The table sheet option is not a non-negative integer.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>path</code>, <code>value</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/table-module.js">src/module-system/table-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>TABLE_INVALID_TRANSPOSE_OPTION</code> - The table transpose option is not a Boolean.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>path</code>, <code>value</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/table-module.js">src/module-system/table-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>TABLE_MISSING_SHEET</code> - The requested table worksheet does not exist.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>sheet</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/table-module.js">src/module-system/table-module.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>SBML modules</h3>
+<ul>
+<li>
+<p><code>INVALID_SBML_REFERENCE</code> - An SBML element contains an invalid reference.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>reference</code>, <code>path</code>, <code>filename</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_SBML_DOCUMENT</code> - The SBML document is missing the expected <code>&lt;sbml&gt;</code> or <code>&lt;model&gt;</code> structure.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>path</code>, <code>reason</code>, <code>filename</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_SBML_EXPRESSION</code> - An SBML MathML expression is invalid or cannot be represented.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>element</code>, <code>reason</code>, <code>operator</code>, <code>requiredOperands</code>, <code>providedOperands</code>, <code>id</code>, <code>filename</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/to-math-expr.js">src/module-system/to-math-expr.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_SBML_FUNCTION_DEFINITION</code> - An SBML function definition is missing a <code>&lt;math&gt;</code> or <code>&lt;lambda&gt;</code> element.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>element</code>, <code>reason</code>, <code>filename</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SBML_RATE_RULE_CONCENTRATION_SEMANTICS</code> - Importing a concentration rate rule may change the simulation semantics.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>compartment</code>, <code>target</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_ALGEBRAIC_RULE</code> - An SBML algebraic rule is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>element</code>, <code>count</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_CSYMBOL</code> - An SBML MathML symbol is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>element</code>, <code>definitionURL</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/to-math-expr.js">src/module-system/to-math-expr.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_DELAY_SYMBOL</code> - The SBML delay symbol is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>element</code>, <code>definitionURL</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/to-math-expr.js">src/module-system/to-math-expr.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_EQUALITY_TRIGGER</code> - An equality or inequality comparison cannot be converted to a continuous event trigger.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>operator</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/to-math-expr.js">src/module-system/to-math-expr.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_EVENT_DELAY</code> - An SBML event delay is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_FAST_REACTION</code> - An SBML fast reaction is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_NONFINITE_NUMBER</code> - A non-finite SBML MathML number is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>element</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/to-math-expr.js">src/module-system/to-math-expr.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNSUPPORTED_SBML_STOICHIOMETRY_MATH</code> - SBML stoichiometryMath is unsupported.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>filename</code>, <code>id</code>, <code>species</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/module-system/sbml-parse.js">src/module-system/sbml-parse.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2>4. Actions and components</h2>
+<h3>Action types and properties</h3>
+<ul>
+<li>
+<p><code>UNKNOWN_ACTION</code> - A platform action is unknown.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/main.js">src/container/main.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>PROPERTY_NOT_ALLOWED_IN_ACTION</code> - A property is not allowed for this action.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>action</code>, <code>property</code>, <code>value</code>, <code>id</code>, <code>space</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_IMPORT_SOURCE_ID</code> - A namespace import source identifier is invalid.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>fromId</code>, <code>fromSpace</code>, <code>id</code>, <code>space</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_IMPORT_SOURCE_ID</code> - A namespace import source identifier is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>fromId</code>, <code>fromSpace</code>, <code>id</code>, <code>space</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_SOURCE_NAMESPACE</code> - A namespace import refers to an invalid source namespace.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>action</code>, <code>id</code>, <code>fromId</code>, <code>space</code>, <code>fromSpace</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_SOURCE_NAMESPACE</code> - A namespace import source is not specified.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>action</code>, <code>id</code>, <code>fromId</code>, <code>space</code>, <code>fromSpace</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Applying actions</h3>
+<ul>
+<li>
+<p><code>COMPONENT_REPLACED</code> - An existing component is replaced by another component.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>DELETE_CORE_COMPONENT</code> - A read-only core component cannot be deleted.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UPDATE_CORE_COMPONENT</code> - A read-only core component cannot be updated.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>DEPRECATED_INLINE_EXPORT</code> - (deprecated) An inline export declaration uses a deprecated feature.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>input</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INLINE_EXPORT_IGNORED</code> - (deprecated) An inline export is ignored because exports are configured in the platform declaration.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_EXPORT_FORMAT</code> - (deprecated) An inline export has no format.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>action</code>, <code>path</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Component classes and identifiers</h3>
+<ul>
+<li>
+<p><code>INVALID_CLASS</code> - A component class has an invalid type or an unknown name.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>wrongClass</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_CLASS</code> - A required component class is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_IDENTIFIER</code> - An identifier has an invalid format.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>action</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_IDENTIFIER</code> - A required identifier is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>action</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>RESERVED_IDENTIFIER</code> - A reserved word is used as an identifier.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>action</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Component properties and required values</h3>
+<ul>
+<li>
+<p><code>INVALID_PROPERTY</code> - One or more element properties fail validation.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>className</code>, <code>errors</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/top.js">src/core/top.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_REQUIRED_PROPERTY</code> - A required model element property is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>className</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/component.js">src/core/component.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_INITIAL_VALUE</code> - A record has neither an initial assignment nor an ODE assignment.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SCALE_VALUE_OUT_OF_RANGE</code> - A constant value is incompatible with its scale.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>value</code>, <code>scale</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/const.js">src/core/const.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>VALUE_OUT_OF_BOUNDS</code> - A constant value is outside its declared bounds.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>value</code>, <code>bound</code>, <code>limit</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/const.js">src/core/const.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Expressions and function definitions</h3>
+<ul>
+<li>
+<p><code>INVALID_EXPRESSION</code> - A Heta mathematical expression cannot be parsed or represented.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>expression</code>, <code>condition</code>, <code>operator</code>, <code>nodeTypes</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/expression.js">src/core/expression.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>EXPECTED_BOOLEAN_EXPRESSION</code> - A Boolean expression is required.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>expression</code>, <code>path</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>EXPECTED_NUMERIC_EXPRESSION</code> - A numeric expression is required.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>expression</code>, <code>path</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>FUNCTION_ARGUMENT_COUNT</code> - A function call has fewer arguments than required.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>path</code>, <code>functionId</code>, <code>providedArguments</code>, <code>requiredArguments</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/expression.js">src/core/expression.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>DUPLICATE_FUNCTION_ARGUMENT</code> - A function definition repeats an argument name.</p>
+<ul>
+<li><code>opt</code> fields are <code>diagnosticCode</code>, <code>id</code>, <code>path</code>, and <code>duplicateArguments</code>.</li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_FUNCTION_ARGUMENTS</code> - A user-defined function has no argument list.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_FUNCTION_EXPRESSION</code> - A user-defined function has no mathematical expression.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNDECLARED_FUNCTION_VARIABLE</code> - A function expression refers to a variable outside its argument list.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>path</code>, <code>expression</code>, <code>variables</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Process definitions</h3>
+<ul>
+<li><code>INVALID_PROCESS_EXPRESSION</code> - A process actor expression cannot be parsed.
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>expression</code>, <code>space</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/process.js">src/core/process.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Unit definitions</h3>
+<ul>
+<li>
+<p><code>CONFLICTING_UNIT_DEFINITION</code> - Unit definition must not include both: terms and units.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit-def.js">src/core/unit-def.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_UNIT_DEFINITION</code> - A unit factor has a missing or non-string kind.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>path</code>, <code>itemIndex</code>, <code>space</code>, <code>unitItem</code>, <code>filename</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit.js">src/core/unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_UNIT_EXPRESSION</code> - A unit expression cannot be parsed or validated.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>path</code>, <code>unitExpression</code>, <code>unitItem</code>, <code>itemIndex</code>, <code>reason</code>, <code>maxLength</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit.js">src/core/unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>INVALID_UNIT_TERM</code> - A unit term item has a missing or unsupported kind.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>path</code>, <code>termItem</code>, <code>itemIndex</code>, <code>allowedKinds</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit-term.js">src/core/unit-term.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_UNIT_DEFINITION</code> - A unit definition must include terms or units.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit-def.js">src/core/unit-def.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Scenario definitions</h3>
+<ul>
+<li><code>INVALID_TIME_SPAN</code> - The scenario start time is not less than its end time.
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>path</code>, <code>tspan</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/scenario.js">src/core/scenario.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2>5. Platform integrity and references</h2>
+<h3>Namespaces and references</h3>
+<ul>
+<li>
+<p><code>INVALID_ASSIGNMENT_SWITCHER_CLASS</code> - A record assignment refers to an existing component of the wrong class.</p>
+<ul>
+<li><code>opt</code> fields are <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>switcher</code>, and <code>actualClass</code>.</li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_ASSIGNMENT_SWITCHER</code> - A record assignment refers to a Switcher that does not exist.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>switcher</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_NAMESPACE</code> - A referenced namespace does not exist.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>fromSpace</code>, <code>id</code>, <code>action</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/scenario.js">src/core/scenario.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_REFERENCE</code> - A referenced model element does not exist.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>reference</code>, <code>expression</code>, <code>action</code>, <code>fromSpace</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/actions.js">src/container/actions.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/component.js">src/core/component.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/scenario.js">src/core/scenario.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNKNOWN_FUNCTION</code> - A referenced function is not defined.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>functionId</code>, <code>expression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/function-def.js">src/core/function-def.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNKNOWN_UNIT</code> - A referenced unit definition cannot be found.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>unit</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit-def.js">src/core/unit-def.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/_size.js">src/core/_size.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>WRONG_REFERENCE_TYPE</code> - A model reference points to an element of the wrong type.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>reference</code>, <code>expression</code>, <code>expectedClass</code>, <code>actualClass</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/component.js">src/core/component.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/scenario.js">src/core/scenario.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Circular dependencies</h3>
+<ul>
+<li>
+<p><code>CIRCULAR_FUNCTION_DEFINITION</code> - Function definitions contain a circular dependency.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>circular</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/main.js">src/container/main.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>CIRCULAR_RECORD_DEPENDENCY</code> - Record expressions contain a circular dependency.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>circular</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/namespace.js">src/namespace.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/dynms/namespace.js">src/dynms/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>CIRCULAR_UNIT_DEFINITION</code> - Unit definitions contain a circular dependency.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>circular</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/main.js">src/container/main.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>Unit consistency and terms</h3>
+<ul>
+<li>
+<p><code>UNIT_CHECKS_SKIPPED</code> - Unit consistency checks were skipped because <code>unitsCheck</code> is disabled.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>.</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/builder/index.js">src/builder/index.js</a>.</li>
+</ul>
+</li>
+<li>
+<p><code>ODE_UNIT_MISMATCH</code> - An ODE and the processes affecting a species have incompatible units.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>process</code>, <code>odeUnits</code>, <code>processUnits</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/species.js">src/core/species.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNDEFINED_TIME_UNIT</code> - A time scale has no units.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/time-scale.js">src/core/time-scale.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MISSING_UNIT</code> - Units needed for a component or calculation are unavailable.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>reference</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/const.js">src/core/const.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/species.js">src/core/species.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_CALCULATION_FAILED</code> - Units cannot be calculated for an expression.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>expression</code>, <code>reference</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/math-calc-unit.js">src/core/math-calc-unit.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/c-switcher.js">src/core/c-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/d-switcher.js">src/core/d-switcher.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/stop-switcher.js">src/core/stop-switcher.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_CONVERSION_UNAVAILABLE</code> - A unit cannot be converted to the requested units.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>component</code>, <code>format</code>, <code>legalUnits</code>, <code>space</code>, <code>unit</code>, <code>unitExpression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit.js">src/core/unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_DIMENSIONLESS_REQUIRED</code> - An expression argument must be dimensionless.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>expression</code>, <code>argumentUnits</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/math-calc-unit.js">src/core/math-calc-unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_EXPONENT_MISMATCH</code> - Units used in exponentiation or a root are incompatible with the exponent.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>expression</code>, <code>unitExpression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/math-calc-unit.js">src/core/math-calc-unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_MISMATCH</code> - Expression or assignment units are inconsistent.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>expression</code>, <code>unitExpression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/math-calc-unit.js">src/core/math-calc-unit.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/record.js">src/core/record.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_PREFIX_UNAVAILABLE</code> - No suitable unit prefix can be selected.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>multiplier</code>, <code>space</code>, <code>unit</code>, <code>unitExpression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/core/unit.js">src/core/unit.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_TERM_MISMATCH</code> - An element's unit term is not allowed for its class.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>format</code>, <code>unitTerm</code>, <code>allowedTerms</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/main.js">src/container/main.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>UNIT_TERM_UNCOMPUTABLE</code> - An element's unit term cannot be calculated.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>path</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/container/main.js">src/container/main.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2>6. Export generation</h2>
+<h3>DBSolve/SLV specific</h3>
+<ul>
+<li>
+<p><code>DBSOLVE_CEVENT_CONVERTED_TO_DEVENT</code> - An unsupported continuous event is converted to a discrete event during export.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>format</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/dbsolve-export/namespace.js">src/dbsolve-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>DBSOLVE_UNSUPPORTED_CONDITION</code> - A condition is unsupported by the export format.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>id</code>, <code>space</code>, <code>expression</code>, <code>path</code>, <code>format</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/dbsolve-export/expression.js">src/dbsolve-export/expression.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/dbsolve-export/namespace.js">src/dbsolve-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>DBSOLVE_UNSUPPORTED_FUNCTION</code> - An expression uses a piecewise function unsupported by the export format.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>functionId</code>, <code>format</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/dbsolve-export/expression.js">src/dbsolve-export/expression.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SLV_CONTINUOUS_EVENTS_IGNORED</code> - Continuous events cannot be exported to SLV and are ignored.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>space</code>, <code>events</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/slv-export/namespace.js">src/slv-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SLV_DISCRETE_EVENTS_IGNORED</code> - Discrete events cannot be exported to SLV and are ignored.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>space</code>, <code>events</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/slv-export/namespace.js">src/slv-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SLV_EVENT_ASSIGNMENT_IGNORED</code> - An event assignment cannot be represented in SLV and is ignored.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>space</code>, <code>id</code>, <code>event</code>, <code>path</code>, <code>expression</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/slv-export/namespace.js">src/slv-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SLV_UNSUPPORTED_INITIAL_EXPRESSION</code> - SLV initial values cannot be nonnumeric expressions.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>format</code>, <code>space</code>, <code>assignments</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/slv-export/namespace.js">src/slv-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>SimBiology/SBML specific</h3>
+<ul>
+<li>
+<p><code>SBML_CEVENT_CONVERTED_TO_DEVENT</code> - An unsupported continuous event is converted to a discrete event during export.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>ids</code>, <code>format</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/sbml-export/namespace.js">src/sbml-export/namespace.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SBML_TIME_EVENT_CONVERTED_TO_DEVENT</code> - An unsupported time event is converted to a discrete event during export.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>ids</code>, <code>format</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/sbml-export/namespace.js">src/sbml-export/namespace.js</a></li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>SIMBIO_REACTION_UNIT_TERM_MISMATCH</code> - A Simbiology reaction has an incompatible calculated unit term.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>id</code>, <code>format</code>, <code>unitTerm</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/simbio-export/namespace.js">src/simbio-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3>mrgsolve specific</h3>
+<ul>
+<li>
+<p><code>MRGSOLVE_UNSUPPORTED_FUNCTION</code> - An expression uses a piecewise function unsupported by the export format.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>functionId</code>, <code>format</code></li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/mrgsolve-export/expression.js">src/mrgsolve-export/expression.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><code>MRGSOLVE_EVENT_STABILITY_RISK</code> - Conditional or crossing events may lead to unstable mrgsolve results.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>space</code>, <code>format</code>, <code>events</code>.</li>
+<li>Files:
+<ul>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/mrgsolve-export/namespace.js">src/mrgsolve-export/namespace.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2>7. Audit configuration structure</h2>
+<p>Each schema violation produces a separate event, with the audit check identifier <code>audit-config-valid</code>.</p>
+<ul>
+<li>
+<p><code>AUDIT_CHECK_INVALID_OPTIONS</code> - An audit check has invalid rule-specific options.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>auditCode</code>, <code>path</code>, <code>keyword</code>, <code>params</code> (for schema errors), <code>className</code> (when relevant).</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A001.js">src/audit/A001.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A002.js">src/audit/A002.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A003.js">src/audit/A003.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A004.js">src/audit/A004.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A005.js">src/audit/A005.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A006.js">src/audit/A006.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A008.js">src/audit/A008.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/A021.js">src/audit/A021.js</a>.</li>
+</ul>
+</li>
+<li>
+<p><code>AUDIT_CONFIG_INVALID_PROPERTY_TYPE</code> - An audit configuration value has a different type than required by the schema.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>checkId</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/validate-config.js">src/audit/validate-config.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/run.js">src/audit/run.js</a>.</li>
+</ul>
+</li>
+<li>
+<p><code>AUDIT_CONFIG_INVALID_VALUE</code> - An audit configuration value violates another schema constraint.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>checkId</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/validate-config.js">src/audit/validate-config.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/run.js">src/audit/run.js</a>.</li>
+</ul>
+</li>
+<li>
+<p><code>AUDIT_CONFIG_MISSING_PROPERTY</code> - A required audit configuration property is missing.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>checkId</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/validate-config.js">src/audit/validate-config.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/run.js">src/audit/run.js</a>.</li>
+</ul>
+</li>
+<li>
+<p><code>AUDIT_CONFIG_UNKNOWN_CHECK</code> - P002 found an unregistered preflight or automatic audit rule. The audit logs the failure at the configured severity and continues with the registered rules.</p>
+<ul>
+<li><code>opt.list</code> contains the <code>path</code> and <code>checkId</code> for each unregistered rule.</li>
+<li><a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/P002.js">src/audit/P002.js</a></li>
+</ul>
+</li>
+<li>
+<p><code>AUDIT_CONFIG_UNKNOWN_PROPERTY</code> - An audit configuration contains a property forbidden by the schema.</p>
+<ul>
+<li><code>opt</code>: <code>diagnosticCode</code>, <code>checkId</code>, <code>path</code>, <code>keyword</code>, <code>params</code>.</li>
+<li>Files: <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/validate-config.js">src/audit/validate-config.js</a>, <a href="https://github.com/hetalang/heta-compiler/blob/main/src/audit/run.js">src/audit/run.js</a>.</li>
+</ul>
+</li>
+</ul>
+</article></section>
+  </div>
+</body>
+</html>

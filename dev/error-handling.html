@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Error handling recommendations</title>
+  <link rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+  <div id="main">
+    <p><a href="index.html">JavaScript API</a></p>
+    <section><article><h1>Error handling recommendations</h1>
+<p>These recommendations are temporary. Existing code may not yet follow them everywhere.</p>
+<ol>
+<li>
+<p><strong>CLI errors</strong> use <code>CLILevelError</code>. These include errors reading or parsing the platform declaration file. Do not assign a <code>diagnosticCode</code> to them.</p>
+</li>
+<li>
+<p><strong>Model problems</strong> are reported with <code>logger.error</code> or <code>logger.warn</code>. Choose the level according to the severity. A log entry may include a <code>diagnosticCode</code> in its <code>opt</code>, but the code is not mandatory for logs. When assigning a code, include useful context where possible, such as a component path or identifier, or the name of the file involved.</p>
+<pre><code class="language-js">logger.error('Invalid expression', {diagnosticCode: 'INVALID_EXPRESSION'});
+</code></pre>
+</li>
+<li>
+<p>When the logger is unavailable or the current operation must be interrupted, use <code>HetaLevelError</code>. A <code>diagnosticCode</code> is required. The second argument is stored in <code>error.opt</code> along with any context. A handler may catch the exception and continue execution.</p>
+<pre><code class="language-js">throw new HetaLevelError('Invalid expression', {
+  diagnosticCode: 'INVALID_EXPRESSION',
+  expression: 'x +'
+});
+</code></pre>
+</li>
+<li>
+<p>Catch <code>HetaLevelError</code> inside the application where possible and report it through <code>logger.error</code> or <code>logger.warn</code>, passing on its message and <code>opt</code>. The handler chooses the log level. If the exception reaches the CLI, it is reported as an error and execution stops.</p>
+</li>
+<li>
+<p><strong>The boundary between CLI and model errors</strong> is after the platform declaration has been read and parsed. Reading or parsing the declaration belongs to the CLI. Validating the loaded declaration and processing modules belong to <code>Builder</code>; an invalid declaration structure is reported as a <code>HetaLevelError</code> or a log entry.</p>
+</li>
+<li>
+<p><strong>Internal application errors</strong> use an appropriate standard or other exception type, excluding <code>HetaLevelError</code> and <code>CLILevelError</code>. Do not assign a model diagnostic code based only on an exception's type. As a temporary exception, <code>MODULE_PROCESSING_ERROR</code> can represent either a module problem or an internal application error.</p>
+</li>
+</ol>
+<p>Diagnostic codes also cover platform and export configuration problems, export processes, unavailable files, and unsupported or invalid formats. The codes and their descriptions are defined in <code>src/diagnostic-codes.json</code>.</p>
+</article></section>
+  </div>
+</body>
+</html>

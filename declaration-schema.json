@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/master/src/builder/declaration-schema.json",
+  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/main/src/builder/declaration-schema.json",
   "title": "Heta platform declaration",
   "description": "Describes platform.json file in Heta compiler.",
   "type": "object",
@@ -24,7 +24,8 @@
     "license": {"type": "string", "default": "UNLICENSED", "description": "see https://spdx.org/licenses/"},
     "private": {"type": "boolean"},
     "contributors": {"type": "array", "items": {"type": "string", "example": "Your Name <email@example.com> (http://example.com)"}},
-    "builderVersion": {"type": "string", "default": "*"},
+    "builderVersion": {"type": "string"},
+    "auditConfig": {"type": "string", "minLength": 1},
     "options": {
       "type": "object",
       "additionalProperties": {
@@ -55,7 +56,7 @@
       "properties": {
         "type": {"type": "string", "enum": ["heta", "table", "xlsx", "json", "yaml", "sbml"], "default": "heta"},
         "source": {"type": "string", "default": "index.heta"},
-        "sheet": {"type": "integer"},
+        "sheet": {"type": "integer", "minimum": 0},
         "omitRows": {"type": "integer", "minimum": 0},
         "transpose": {"type": "boolean", "default": false}
       }
