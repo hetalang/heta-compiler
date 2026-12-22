@@ -2,7 +2,7 @@
 
 Heta Compiler v0.13.x adopts Heta language specification 0.6.0, updates DynMS to 0.3.0, and makes SBML conversion stricter and more reproducible.
 
-For full details, see the [change log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md).
+For full details, see the [change log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md).
 
 See also: [Migrate to v0.10](./migrate-to-v0.10), [Migrate to v0.11](./migrate-to-v0.11), [Migrate to v0.12](./migrate-to-v0.12).
 

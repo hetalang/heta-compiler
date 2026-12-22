@@ -2,8 +2,8 @@
 
 Heta Compiler is engineering infrastructure for quantitative systems pharmacology (QSP) and systems biology model development. It applies industrial software-quality practices designed to make compiler behavior reviewable, changes detectable, releases traceable, and model transformations reproducible.
 
-[![Autotests](https://github.com/hetalang/heta-compiler/actions/workflows/nodejs.yml/badge.svg?branch=master)](https://github.com/hetalang/heta-compiler/actions/workflows/nodejs.yml)
-[![Coverage Status](https://coveralls.io/repos/github/hetalang/heta-compiler/badge.svg?branch=master)](https://coveralls.io/github/hetalang/heta-compiler?branch=master)
+[![Autotests](https://github.com/hetalang/heta-compiler/actions/workflows/nodejs.yml/badge.svg?branch=main)](https://github.com/hetalang/heta-compiler/actions/workflows/nodejs.yml)
+[![Coverage Status](https://coveralls.io/repos/github/hetalang/heta-compiler/badge.svg?branch=main)](https://coveralls.io/github/hetalang/heta-compiler?branch=main)
 [![CodeQL](https://github.com/hetalang/heta-compiler/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/hetalang/heta-compiler/actions/workflows/github-code-scanning/codeql)
 [![GitHub release](https://img.shields.io/github/v/release/hetalang/heta-compiler?display_name=tag&sort=semver)](https://github.com/hetalang/heta-compiler/releases/latest)
 
@@ -15,13 +15,13 @@ Heta Compiler is engineering infrastructure for quantitative systems pharmacolog
 - **Reference-output tests** compile representative models and compare generated Canonical, SBML, and DynMS artifacts with version-controlled expected outputs. Unexpected output changes are therefore visible during development.
 - **Schema-focused test suites** check generated DynMS, Heta JSON, and SBML documents against their corresponding schemas.
 - **Cross-platform continuous integration** runs the automated test suite on Ubuntu, macOS, and Windows across multiple Node.js versions. The same dependency graph is installed from `package-lock.json` with `npm ci`.
-- **Public test coverage** is collected automatically and published through [Coveralls](https://coveralls.io/github/hetalang/heta-compiler?branch=master).
+- **Public test coverage** is collected automatically and published through [Coveralls](https://coveralls.io/github/hetalang/heta-compiler?branch=main).
 
 The test definitions, reference cases, expected outputs, and CI configuration are maintained in the public repository. Quality evidence can therefore be inspected independently rather than relying on a product claim.
 
 ### Release controls and traceability
 
-- Releases are identified by versioned Git tags and documented in the [Change Log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md).
+- Releases are identified by versioned Git tags and documented in the [Change Log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md).
 - Release automation builds platform-specific artifacts. Stable-release executables are installed and their reported versions are checked on macOS arm64, Linux x64, Linux arm64, and Windows x64 before downstream package publication.
 - The npm lockfile records the resolved dependency graph used by automated builds and tests.
 - Compiler errors stop the build for invalid Heta input. Known unsupported constructs covered by validation are rejected explicitly rather than silently discarded during conversion.
@@ -66,7 +66,7 @@ The following reports run Heta Compiler against the independent [SBML Test Suite
 | SBML Test Suite | SBML L3V1 → canonical JSON + DynMS | [![SBML L3V1 conversion](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhetalang%2Fheta-compiler%2Freports%2Fsbml-report%2Freleases%2Flatest%2Fl3v1%2Fbadge.json)](https://hetalang.github.io/format-conversion-test-suite/report/?ref=https%3A%2F%2Fraw.githubusercontent.com%2Fhetalang%2Fheta-compiler%2Freports%2Fsbml-report%2Freleases%2Flatest%2Fl3v1%2Freport.json) |
 | SBML Test Suite | SBML L2V5 → canonical JSON + DynMS | [![SBML L2V5 conversion](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhetalang%2Fheta-compiler%2Freports%2Fsbml-report%2Freleases%2Flatest%2Fl2v5%2Fbadge.json)](https://hetalang.github.io/format-conversion-test-suite/report/?ref=https%3A%2F%2Fraw.githubusercontent.com%2Fhetalang%2Fheta-compiler%2Freports%2Fsbml-report%2Freleases%2Flatest%2Fl2v5%2Freport.json) |
 
-The report records successful, failed, and not-evaluated cases. The exact exclusions for unsupported SBML features are declared in the public [verification workflow](https://github.com/hetalang/heta-compiler/blob/master/.github/workflows/verify-format-conversion.yml), so the scope of the result is explicit.
+The report records successful, failed, and not-evaluated cases. The exact exclusions for unsupported SBML features are declared in the public [verification workflow](https://github.com/hetalang/heta-compiler/blob/main/.github/workflows/verify-format-conversion.yml), so the scope of the result is explicit.
 
 ## Security controls
 
@@ -91,11 +91,11 @@ An organization using Heta Compiler in a regulated process remains responsible f
 | Control | Evidence |
 | --- | --- |
 | Automated tests and platform matrix | [Autotests workflow](https://github.com/hetalang/heta-compiler/actions/workflows/nodejs.yml) |
-| Test coverage | [Coveralls report](https://coveralls.io/github/hetalang/heta-compiler?branch=master) |
+| Test coverage | [Coveralls report](https://coveralls.io/github/hetalang/heta-compiler?branch=main) |
 | Static security analysis | [CodeQL workflow](https://github.com/hetalang/heta-compiler/actions/workflows/github-code-scanning/codeql) |
 | Security features and findings | [Security and quality](https://github.com/hetalang/heta-compiler/security) |
 | Vulnerability reporting and supported versions | [Security Policy](https://github.com/hetalang/heta-compiler/security/policy) |
 | Released versions and artifacts | [GitHub Releases](https://github.com/hetalang/heta-compiler/releases) |
-| Change traceability | [Change Log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md) |
-| Format-conversion evidence | [Verification workflow](https://github.com/hetalang/heta-compiler/blob/master/.github/workflows/verify-format-conversion.yml) |
+| Change traceability | [Change Log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md) |
+| Format-conversion evidence | [Verification workflow](https://github.com/hetalang/heta-compiler/blob/main/.github/workflows/verify-format-conversion.yml) |
 | DynMS specification and schema | [DynMS description](./dynms/description) |

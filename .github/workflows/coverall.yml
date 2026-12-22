@@ -2,9 +2,9 @@ name: Coverall
 
 on:
   push:
-    branches: [ master, '*' ]
+    branches: ['*']
   pull_request:
-    branches: [master]
+    branches: [main, v1.x]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/master/src/json-export/heta.json.schema.json",
+  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/json-export/heta.json.schema.json",
   "title": "Heta JSON export document",
   "description": "Schema for heta.json format as Heta modules and export result.",
   "type": "array",

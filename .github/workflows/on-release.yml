@@ -414,7 +414,7 @@ jobs:
           cp -Force LICENSE dist/build-choco/tools/LICENSE.txt
           $VERSION = node -p "require('./package.json').version"
           $SHA256 = (Get-FileHash -Path .\dist\build-choco\tools\heta.exe -Algorithm SHA256).Hash
-          $RELEASE_NOTES = "See https://raw.githubusercontent.com/hetalang/heta-compiler/refs/heads/master/CHANGELOG.md"
+          $RELEASE_NOTES = "See https://raw.githubusercontent.com/hetalang/heta-compiler/refs/tags/${env:GITHUB_REF_NAME}/CHANGELOG.md"
           $BUILD_TIMESTAMP = (Get-Date).ToString("yyyy-MM-dd")
           (Get-Content build-choco/tools/VERIFICATION.tempate.txt) `
             -replace '\$SHA256', $SHA256 `

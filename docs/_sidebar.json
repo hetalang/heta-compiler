@@ -30,7 +30,7 @@
                     { "text": "Migrate to v0.13", "link": "/hetacompiler/migrate/migrate-to-v0.13" }
                 ]
             },
-            { "text": "Change Log", "link": "https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md" },
+            { "text": "Change Log", "link": "https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md" },
             { "text": "API Reference", "link": "https://hetalang.github.io/heta-compiler/dev" }
         ]
     }
