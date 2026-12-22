@@ -1,5 +1,6 @@
 /* global describe, it */
 const { Expression } = require('../../src/core/expression');
+const { Builder } = require('../../src');
 require('../../src/matlab-export/expression');
 const { expect } = require('chai');
 
@@ -31,6 +32,34 @@ describe('Expession exports', () => {
   it('uses MATLAB arithmetic functions for nested Heta functions', () => {
     expect(Expression.fromString('divide(add(a, b), c)').toMatlabString()).to.equal('rdivide(plus(a, b), c)');
     expect(Expression.fromString('multiply(subtract(a, b), c)').toMatlabString()).to.equal('times(minus(a, b), c)');
+  });
+
+  it('preserves grouping for variadic and nested MATLAB arithmetic', () => {
+    const cases = {
+      '2 * add(a, b - c, d)': '2 * plus(plus(a, b - c), d)',
+      'add(a, add(b, c), divide(d, e))': 'plus(plus(a, plus(b, c)), rdivide(d, e))',
+      'multiply(a, add(b, c), multiply(d, e))': 'times(times(a, plus(b, c)), times(d, e))',
+      'multiply(a, b, c, d)': 'times(times(times(a, b), c), d)',
+      'add(a, b, c, d)': 'plus(plus(plus(a, b), c), d)'
+    };
+    for (const [expression, output] of Object.entries(cases)) {
+      expect(Expression.fromString(expression).toMatlabString()).to.equal(output);
+    }
+  });
+
+  it('preserves grouping in generated SimBiology rules', () => {
+    const source = [
+      'a @Const { num: 1 };',
+      'b @Const { num: 2 };',
+      'c @Const { num: 3 };',
+      'x @Record := 2 * add(a, b - c, c);',
+      'y @Record := multiply(a, b + c, c);'
+    ].join('\n');
+    const builder = new Builder({export: [{format: 'Simbio'}]}, () => source, () => {}).run();
+    expect(builder.logger.hasErrors).to.equal(false);
+    const result = builder.exportArray[0].makeText()[0].content;
+    expect(result).to.include('x = 2 * plus(plus(a, b - c), c)');
+    expect(result).to.include('y = times(times(a, b + c), c)');
   });
 
   it('toMatlabString() for "pow(x, y)"', () => {

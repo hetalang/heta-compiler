@@ -196,6 +196,9 @@
         <listOfProducts>
           <speciesReference species="ATP_neu" stoichiometry="1"/>
         </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="neu_count"/>
+        </listOfModifiers>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML"><apply><times/><apply><times/><ci>ksyn_ATP</ci><ci>neu_vol</ci></apply><apply><minus/><ci>ADP_neu</ci><apply><divide/><ci>ATP_neu</ci><ci>K_eq_ADP</ci></apply></apply></apply></math>
         </kineticLaw>
@@ -229,6 +232,9 @@
         <listOfProducts>
           <speciesReference species="P1_ext" stoichiometry="1"/>
         </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="neu_count"/>
+        </listOfModifiers>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML"><apply><times/><apply><times/><ci>k_tr_P1</ci><ci>neu_vol</ci></apply><apply><minus/><ci>P1_neu</ci><ci>P1_ext</ci></apply></apply></math>
         </kineticLaw>

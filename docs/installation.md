@@ -2,7 +2,33 @@
 
 ## In Windows
 
-### MSI Installer (recommended)
+### WinGet (recommended)
+
+In PowerShell, install Heta Compiler using [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/):
+
+```powershell
+winget install --id HetaProject.HetaCompiler --exact
+```
+
+To install a specific available version, for example 0.12.2:
+
+```powershell
+winget install --id HetaProject.HetaCompiler --exact --version 0.12.2
+```
+
+Update the installed package:
+
+```powershell
+winget upgrade --id HetaProject.HetaCompiler --exact
+```
+
+Uninstall it:
+
+```powershell
+winget uninstall --id HetaProject.HetaCompiler --exact
+```
+
+### MSI Installer
 
 On the [release page](https://github.com/hetalang/heta-compiler/releases/latest), download `heta-compiler-<version>-win-x64-installer.msi` and run it to install or update Heta Compiler.
 

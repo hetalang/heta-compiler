@@ -14,7 +14,7 @@ const { RESERVED_WORDS, isReservedWord, isValidId } = require('../identifier');
 Container.prototype.export = function() {
   this.logger.error(
     'Inline #export is no longer supported. Define exports in the "export" array in the platform configuration.',
-    {type: 'DeprecatedActionError', action: 'export'}
+    {diagnosticCode: 'UNSUPPORTED_INLINE_EXPORT', action: 'export'}
   );
 };
 
@@ -82,7 +82,7 @@ Container.prototype.insert = function(q = {}, isCore = false) {
   if (namespace === undefined) {
     this.logger.error(
       `"${ind}" create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: q.action || 'insert'}
     );
     return;
   }
@@ -92,7 +92,7 @@ Container.prototype.insert = function(q = {}, isCore = false) {
     let old = namespace.get(q.id);
     this.logger.warn(
       `"${ind}" Component "${old.id} @${old.className}" is substituted by "${q.id} @${q.class}", use #forceInsert to avoid this warning.`,
-      {space: space}
+      {diagnosticCode: 'COMPONENT_REPLACED', id: q.id, space: space}
     );
   }
   return this.forceInsert(q, isCore);
@@ -114,24 +114,38 @@ Container.prototype.forceInsert = function(q = {}, isCore = false){
 
   let space = q.space || 'nameless';
   // check index
+  if (q.id == null || q.id === '') {
+    this.logger.error(
+      `${ind} id should not be empty, got "${q.id}"\n\t- ${JSON.stringify(q)}`,
+      {diagnosticCode: 'MISSING_IDENTIFIER', id: q.id, space, action: q.action || 'forceInsert', path: 'id'}
+    );
+    return;
+  }
   if (!isValidId(q.id)) {
     this.logger.error(
-      `${ind} id should be string of type ID, but have "${q.id}"\n\t- ${JSON.stringify(q)}`,
-      {type: 'QError', space: space}
+      `${ind} id should be string of type ID, got "${q.id}"\n\t- ${JSON.stringify(q)}`,
+      {diagnosticCode: 'INVALID_IDENTIFIER', id: q.id, space, action: q.action || 'forceInsert'}
     );
     return;
   }
   if (isReservedWord(q.id)) {
     this.logger.error(
       `id must not be a reserved word, got "${ind}". Reserved words list: \n\t ${RESERVED_WORDS.join(', ')}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'RESERVED_IDENTIFIER', space, id: q.id, action: q.action || 'forceInsert', path: 'id'}
     );
     return;
   }
-  if (!q.class || typeof q.class !== 'string'){
+  if (q.class === undefined || q.class === '') {
     this.logger.error(
-      `${ind} No class or unsuitable class for "insert": ${q.class}`,
-      {type: 'QError', space: space}
+      `Component "${ind}" requires a "class" property.`,
+      {diagnosticCode: 'MISSING_CLASS', space, id: q.id, action: q.action || 'forceInsert'}
+    );
+    return;
+  }
+  if (typeof q.class !== 'string'){
+    this.logger.error(
+      `${ind} Class must be string for "insert": ${q.class}`,
+      {diagnosticCode: 'INVALID_CLASS', space: space, id: q.id, wrongClass: q.class}
     );
     return;
   }
@@ -141,7 +155,7 @@ Container.prototype.forceInsert = function(q = {}, isCore = false){
   if (selectedClass === undefined){
     this.logger.error(
       `"${ind}" Unknown class "${q.class}" for the component.`,
-      {type: 'QError', space: space}
+      {space: space, diagnosticCode: 'INVALID_CLASS'}
     );
     return;
   }
@@ -151,7 +165,7 @@ Container.prototype.forceInsert = function(q = {}, isCore = false){
   if (namespace === undefined) {
     this.logger.error(
       `"${ind}" create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: q.action || 'forceInsert'}
     );
     return;
   }
@@ -172,16 +186,16 @@ Container.prototype.forceInsert = function(q = {}, isCore = false){
  */
 Container.prototype.update = function(q = {}){
   let space = q.space || 'nameless';
-  if (!q.id) {
+  if (q.id == null || q.id === '') {
     this.logger.error(
       `"id" property is not set in "#update" action:\n\t- ${JSON.stringify(q)}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_IDENTIFIER', id: q.id, space, action: 'update', path: 'id'}
     );
     return;
   } else if (!isValidId(q.id)) {
     this.logger.error(
       `"id" property should be string in "#update" action, got "${q.id}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'INVALID_IDENTIFIER', id: q.id, space, action: 'update'}
     );
     return;
   }
@@ -189,7 +203,7 @@ Container.prototype.update = function(q = {}){
   if (q.class){
     this.logger.error(
       `${ind} "class" property is not allowed for "update": ${q.class}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'PROPERTY_NOT_ALLOWED_IN_ACTION', action: 'update', property: 'class', value: q.class, id: q.id, space}
     );
     return;
   }
@@ -198,7 +212,7 @@ Container.prototype.update = function(q = {}){
   if (namespace === undefined) {
     this.logger.error(
       `${ind} Create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: 'update'}
     );
     return;
   }
@@ -208,14 +222,14 @@ Container.prototype.update = function(q = {}){
   if (targetComponent === undefined) {
     this.logger.error(
       `${ind} component does not exist which is not allowed for the "update" action.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_REFERENCE', space, id: q.id, reference: q.id, action: 'update'}
     );
     return;
   }
   if (targetComponent.isCore) {
     this.logger.error(
       `${ind} Core component is read-only and cannot be updated.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'UPDATE_CORE_COMPONENT', space, id: q.id, action: 'update'}
     );
     return;
   }
@@ -251,16 +265,16 @@ Container.prototype.upsert = function(q = {}, isCore = false){
 Container.prototype.delete = function(q = {}){
   let space = q.space || 'nameless';
 
-  if (!q.id) {
+  if (q.id == null || q.id === '') {
     this.logger.error(
       `"id" property is not set in "#delete" action:\n\t- ${JSON.stringify(q)}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_IDENTIFIER', id: q.id, space, action: 'delete', path: 'id'}
     );
     return;
   } else if (!isValidId(q.id)) {
     this.logger.error(
       `"id" property should be string in "#delete" action, got "${q.id}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'INVALID_IDENTIFIER', id: q.id, space, action: 'delete'}
     );
     return;
   }
@@ -268,7 +282,7 @@ Container.prototype.delete = function(q = {}){
   if (q.class){
     this.logger.error(
       `${ind} "class" property is not allowed for "delete": ${q.class}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'PROPERTY_NOT_ALLOWED_IN_ACTION', action: 'delete', property: 'class', value: q.class, id: q.id, space}
     );
     return;
   }
@@ -277,7 +291,7 @@ Container.prototype.delete = function(q = {}){
   if (namespace === undefined) {
     this.logger.error(
       `${ind} Create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: 'delete'}
     );
     return;
   }
@@ -286,14 +300,14 @@ Container.prototype.delete = function(q = {}){
   if (!targetComponent) { // if targetComponent===false, element is not exist
     this.logger.error(
       `${ind} Element with id "${q.id}" does not exist and cannot be deleted.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_REFERENCE', space, id: q.id, reference: q.id, action: 'delete'}
     );
     return;
   }
   if(targetComponent.isCore){
     this.logger.error(
       `${ind} Core component is read-only and cannot be deleted.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'DELETE_CORE_COMPONENT', space: space, id: q.id}
     );
     return;
   }
@@ -331,7 +345,7 @@ Container.prototype.setNS = function(q = {}){
   // it is possible to update type
   namespace._isAbstract = q.type === 'abstract';
   let typeString = namespace._isAbstract ? 'abstract' : 'concrete';
-  this.logger.info(`Namespace "${space}" was set as "${typeString}"`);
+  //this.logger.info(`Namespace "${space}" was set as "${typeString}"`);
 };
 
 /**
@@ -345,9 +359,12 @@ Container.prototype.deleteNS = function(_q = {}) {
   let q = Object.assign({space: 'nameless'}, _q);
   if (this.namespaceStorage.has(q.space)) {
     this.namespaceStorage.delete(q.space);
-    this.logger.info(`Namespace "${q.space}" was deleted.`);
+    //this.logger.info(`Namespace "${q.space}" was deleted.`);
   } else {
-    this.logger.error(`Namespace "${q.space}" is not found.`);
+    this.logger.error(
+      `Namespace "${q.space}" is not found.`,
+      {diagnosticCode: 'MISSING_NAMESPACE', space: q.space, action: 'deleteNS'}
+    );
   }
 
   return this;
@@ -384,12 +401,15 @@ Container.prototype.importNS = function(_q = {}){
   if (q.fromId) {
     this.logger.error(
       `fromId must not be set for #importNS, got "${q.fromId}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'PROPERTY_NOT_ALLOWED_IN_ACTION', action: 'importNS', property: 'fromId', value: q.fromId, space}
     );
     return; // BRAKE
   }
   if (q.id) {
-    this.logger.error(`id must not be set for #importNS, got "${q.id}"`);
+    this.logger.error(
+      `id must not be set for #importNS, got "${q.id}"`,
+      {diagnosticCode: 'PROPERTY_NOT_ALLOWED_IN_ACTION', action: 'importNS', property: 'id', value: q.id, space}
+    );
     return; // BRAKE
   }
   if (q.prefix !== '' && !isValidId(q.prefix)) {
@@ -403,14 +423,21 @@ Container.prototype.importNS = function(_q = {}){
   if (namespace === undefined) {
     this.logger.error(
       `Create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, action: 'importNS', path: 'space'}
     );
     return;
   }
-  if (!q.fromSpace || (typeof q.fromSpace !== 'string')) {
+  if (q.fromSpace == null || q.fromSpace === '') {
     this.logger.error(
-      `space should be string, got "${q.fromSpace}"`,
-      {type: 'QError', space: space}
+      'Source namespace "fromSpace" is required for #importNS.',
+      {diagnosticCode: 'MISSING_SOURCE_NAMESPACE', action: 'importNS', space, fromSpace: q.fromSpace}
+    );
+    return;
+  }
+  if (typeof q.fromSpace !== 'string') {
+    this.logger.error(
+      `Source namespace "fromSpace" must be a string for #importNS, got "${q.fromSpace}".`,
+      {diagnosticCode: 'INVALID_SOURCE_NAMESPACE', action: 'importNS', space, fromSpace: q.fromSpace}
     );
     return;
   }
@@ -418,7 +445,7 @@ Container.prototype.importNS = function(_q = {}){
   if (fromNamespace === undefined) {
     this.logger.error(
       `Create namespace "${q.fromSpace}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, fromSpace: q.fromSpace, action: 'importNS', path: 'fromSpace'}
     );
     return;
   }
@@ -485,17 +512,31 @@ Container.prototype.import = function(_q = {}){
 
   let space = q.space || 'nameless';
   // checking arguments
-  if (!q.fromId || (typeof q.fromId !== 'string')) {
+  if (q.fromId == null || q.fromId === '') {
     this.logger.error(
       `${ind} fromId should be string, but have "${q.fromId}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_IMPORT_SOURCE_ID', fromId: q.fromId, fromSpace: q.fromSpace, id: q.id, space, action: 'import'}
+    );
+    return;
+  }
+  if (!isValidId(q.fromId)) {
+    this.logger.error(
+      `${ind} fromId should be string of type ID, got "${q.fromId}"`,
+      {diagnosticCode: 'INVALID_IMPORT_SOURCE_ID', fromId: q.fromId, fromSpace: q.fromSpace, id: q.id, space, action: 'import'}
+    );
+    return;
+  }
+  if (q.id == null || q.id === ''){
+    this.logger.error(
+      `${ind} id should be string, but have "${q.id}"`,
+      {diagnosticCode: 'MISSING_IDENTIFIER', id: q.id, space, action: 'import', path: 'id'}
     );
     return;
   }
   if (!isValidId(q.id)){
     this.logger.error(
       `${ind} id should be string, but have "${q.id}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'INVALID_IDENTIFIER', id: q.id, space, action: 'import'}
     );
     return;
   }
@@ -504,15 +545,22 @@ Container.prototype.import = function(_q = {}){
   if (namespace === undefined) {
     this.logger.error(
       `Create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: 'import', path: 'space'}
     );
     return;
   }
 
-  if (!q.fromSpace || (typeof q.fromSpace !== 'string')) {
+  if (q.fromSpace == null || q.fromSpace === '') {
     this.logger.error(
-      `fromSpace should be string, but have "${q.fromSpace}"`,
-      {type: 'QError', space: space}
+      'Source namespace "fromSpace" is required for #import.',
+      {diagnosticCode: 'MISSING_SOURCE_NAMESPACE', action: 'import', id: q.id, fromId: q.fromId, space, fromSpace: q.fromSpace}
+    );
+    return;
+  }
+  if (typeof q.fromSpace !== 'string') {
+    this.logger.error(
+      `Source namespace "fromSpace" must be a string for #import, got "${q.fromSpace}".`,
+      {diagnosticCode: 'INVALID_SOURCE_NAMESPACE', action: 'import', id: q.id, fromId: q.fromId, space, fromSpace: q.fromSpace}
     );
     return;
   }
@@ -521,7 +569,7 @@ Container.prototype.import = function(_q = {}){
   if (fromNamespace === undefined) {
     this.logger.error(
       `Create namespace "${q.fromSpace}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, fromSpace: q.fromSpace, id: q.id, action: 'import', path: 'fromSpace'}
     );
     return;
   }
@@ -531,7 +579,7 @@ Container.prototype.import = function(_q = {}){
   if (!component) {
     this.logger.error(
       `Element with ${q.fromSpace}::${q.fromId} does not exist and cannot be imported.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_REFERENCE', space, id: q.id, reference: q.fromId, fromSpace: q.fromSpace, action: 'import'}
     );
     return;
   }
@@ -555,16 +603,16 @@ Container.prototype.import = function(_q = {}){
 Container.prototype.select = function(q = {}){
 
   let space = q.space || 'nameless';
-  if (!q.id) {
+  if (q.id == null || q.id === '') {
     this.logger.error(
       `"id" property is not set in "#select" action:\n\t- ${JSON.stringify(q)}`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_IDENTIFIER', id: q.id, space, action: 'select', path: 'id'}
     );
     return;
   } else if (!isValidId(q.id)) {
     this.logger.error(
       `"id" property should be string in "#select" action, got "${q.id}"`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'INVALID_IDENTIFIER', id: q.id, space, action: 'select'}
     );
     return;
   }
@@ -574,7 +622,7 @@ Container.prototype.select = function(q = {}){
   if (namespace === undefined) {
     this.logger.error(
       `${ind} Create namespace "${space}" before use.`,
-      {type: 'QError', space: space}
+      {diagnosticCode: 'MISSING_NAMESPACE', space, id: q.id, action: 'select'}
     );
     return;
   }

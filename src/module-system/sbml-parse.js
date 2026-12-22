@@ -36,7 +36,19 @@ function SBMLParseDetailed(fileText, options = {}) {
       .replace(/[\t\r\n]+/g, '');
     return `<annotation>${res}</annotation>`;
   });
-  let JSBML = xml2js(fileTextNoAnnotation, { compact: false });
+  let JSBML;
+  try {
+    JSBML = xml2js(fileTextNoAnnotation, { compact: false });
+  } catch (error) {
+    // xml-js marks SAX syntax errors by setting `note` to the error itself.
+    if (error.note === error) {
+      throw new HetaLevelError(
+        error.message,
+        {diagnosticCode: 'MODULE_SYNTAX_ERROR'}
+      );
+    }
+    throw error;
+  }
   
  //let JSBML = xml2js(fileText, { compact: false });
 
@@ -51,14 +63,43 @@ function jsbmlToQArr(JSBML, options = {}) {
   let eventCounter = 1; // reset event counter
   let created = [];
 
+  if (!JSBML.elements) {
+    throw new HetaLevelError(
+      'SBML document has no elements.',
+      {diagnosticCode: 'INVALID_SBML_DOCUMENT', path: '/', reason: 'empty'}
+    );
+  }
   let sbml = JSBML.elements // <file>
     .find((x) => x.name === 'sbml'); // <sbml>
+  if (!sbml) {
+    throw new HetaLevelError(
+      'SBML document does not contain an <sbml> element.',
+      {diagnosticCode: 'INVALID_SBML_DOCUMENT', path: '/sbml', reason: 'missing'}
+    );
+  }
+  if (!sbml.elements) {
+    throw new HetaLevelError(
+      'The <sbml> element has no child elements; a <model> element is required.',
+      {diagnosticCode: 'INVALID_SBML_DOCUMENT', path: '/sbml', reason: 'empty'}
+    );
+  }
   rejectRequiredSBMLPackages(sbml);
-  rejectUnsupportedCoreMath(sbml);
-  let sbmlLevel = Number.parseInt(sbml.attributes?.level);
-
   let model = sbml.elements
     .find((x) => x.name === 'model'); // <model>
+  if (!model) {
+    throw new HetaLevelError(
+      'The <sbml> element does not contain a <model> element.',
+      {diagnosticCode: 'INVALID_SBML_DOCUMENT', path: '/sbml/model', reason: 'missing'}
+    );
+  }
+  if (!model.elements) {
+    throw new HetaLevelError(
+      'The <model> element has no child elements.',
+      {diagnosticCode: 'INVALID_SBML_DOCUMENT', path: '/sbml/model', reason: 'empty'}
+    );
+  }
+  rejectUnsupportedCoreMath(sbml);
+  let sbmlLevel = Number.parseInt(sbml.attributes?.level);
   let { allocator, renamed, resolve } = buildGlobalIdResolver(model);
 
   // preliminary analyses listOfInitialAssignments to get variables to init in the beginning
@@ -201,7 +242,10 @@ function jsbmlToQArr(JSBML, options = {}) {
     .flat(1)
     .filter((x) => x.name === 'algebraicRule');
   if (algebraicRules.length !== 0) {
-    throw new HetaLevelError('"algebraicRule" from SBML module is not supported.');
+    throw new HetaLevelError(
+      'SBML algebraic rules are not supported.',
+      {diagnosticCode: 'UNSUPPORTED_SBML_ALGEBRAIC_RULE', element: 'algebraicRule', count: algebraicRules.length}
+    );
   }
 
   // rateRules
@@ -218,7 +262,7 @@ function jsbmlToQArr(JSBML, options = {}) {
         options.logger?.warn(
           `SBML <rateRule variable="${x.attributes?.variable}"> targets concentration species "${x.attributes?.variable}" in compartment "${species.compartment}". `
           + `It is imported as Process "${qArr_add[0].id}"; exported simulations may differ from SBML semantics, especially when the compartment changes.`,
-          { type: 'SBMLImportWarning', target: x.attributes?.variable, compartment: species.compartment }
+          { type: 'SBMLImportWarning', diagnosticCode: 'SBML_RATE_RULE_CONCENTRATION_SEMANTICS', target: x.attributes?.variable, compartment: species.compartment }
         );
       }
       qArr = qArr.concat(qArr_add);
@@ -276,7 +320,11 @@ function functionDefinitionToQ(x, resolve) {
   let lambdaElement = mathElement?.elements?.find((y) => y.name === 'lambda');
 
   if (!mathElement || !lambdaElement ) {
-    throw new HetaLevelError(`Heta does not support empty <math> or <lambda> "${q.id}" elements in FunctionDefinition,`);
+    const element = mathElement ? 'lambda' : 'math';
+    throw new HetaLevelError(
+      `SBML function definition "${q.id}" is missing a <${element}> element.`,
+      {diagnosticCode: 'INVALID_SBML_FUNCTION_DEFINITION', id: q.id, element, reason: 'missing'}
+    );
   }
 
   // get argument ids
@@ -291,6 +339,12 @@ function functionDefinitionToQ(x, resolve) {
   // get expression
   let notBvarElement = lambdaElement.elements
     ?.find((y) => y.name !== 'bvar');
+  if (!notBvarElement) {
+    throw new HetaLevelError(
+      `MathML <lambda> for function "${q.id}" has no function body.`,
+      {diagnosticCode: 'INVALID_SBML_EXPRESSION', id: q.id, element: 'lambda', reason: 'missing_body'}
+    );
+  }
   rewriteMathIdentifiers(notBvarElement, localResolve);
   q.math = _toMathExpr(notBvarElement);
 
@@ -464,7 +518,10 @@ function speciesToQ(x, zeroSpatialDimensions = [], qArr = [], unitDict = {}, res
     // find compartment units
     let compartmentComponent = qArr.find((component) => component.id === q.compartment);
     if (!compartmentComponent)
-      throw new HetaLevelError(`Compartment "${q.compartment}" for "${q.id}" is not found in SBML`);
+      throw new HetaLevelError(
+        `Compartment "${q.compartment}" for "${q.id}" is not found in SBML`,
+        {diagnosticCode: 'INVALID_SBML_REFERENCE', id: q.id, reference: q.compartment, path: 'compartment'}
+      );
     let compartmentUnits = compartmentComponent.units;
 
     // set species units
@@ -555,7 +612,10 @@ function reactionToQ(x, sbmlLevel, resolve = (id) => id, allocator, created){
   let fast = x.attributes?.fast === 'true' ;
   // q.aux.fast = fast;
   if (fast) {
-    throw new HetaLevelError(`"fast" reactions "${q.id}" is not supported in SBML module.`);
+    throw new HetaLevelError(
+      `SBML fast reaction "${q.id}" is not supported.`,
+      {diagnosticCode: 'UNSUPPORTED_SBML_FAST_REACTION', id: q.id, path: 'fast'}
+    );
   }
 
   // products
@@ -568,7 +628,10 @@ function reactionToQ(x, sbmlLevel, resolve = (id) => id, allocator, created){
         let stoichiometryExpr = (y.elements || [])
           .filter((z) => z.name === 'stoichiometryMath');
         if (stoichiometryExpr.length > 0)
-          throw new HetaLevelError('"stoichiometryMath" from SBML module is not supported.');
+          throw new HetaLevelError(
+            `SBML stoichiometryMath is not supported for product "${y.attributes?.species}" in reaction "${q.id}".`,
+            {diagnosticCode: 'UNSUPPORTED_SBML_STOICHIOMETRY_MATH', id: q.id, species: y.attributes?.species, path: 'listOfProducts'}
+          );
 
         // get constant stoichiometry
         let stoichiometry = y.attributes?.stoichiometry || '1';
@@ -591,7 +654,10 @@ function reactionToQ(x, sbmlLevel, resolve = (id) => id, allocator, created){
         let stoichiometryExpr = (y.elements || [])
           .filter((z) => z.name === 'stoichiometryMath');
         if (stoichiometryExpr.length > 0)
-          throw new HetaLevelError('"stoichiometryMath" from SBML module is not supported.');
+          throw new HetaLevelError(
+            `SBML stoichiometryMath is not supported for reactant "${y.attributes?.species}" in reaction "${q.id}".`,
+            {diagnosticCode: 'UNSUPPORTED_SBML_STOICHIOMETRY_MATH', id: q.id, species: y.attributes?.species, path: 'listOfReactants'}
+          );
 
         // get constant stoichiometry
         let stoichiometry = y.attributes?.stoichiometry || '1';
@@ -604,15 +670,14 @@ function reactionToQ(x, sbmlLevel, resolve = (id) => id, allocator, created){
     actors1 = [];
   }
 
-  // modifiers
-  let modifiers1 = (x.elements?.find((y) => y.name === 'listOfModifiers')?.elements || [])
-    .filter((y) => y.name === 'modifierSpeciesReference')
-    .map((y) => {
-      return { target: resolve(y.attributes?.species) };
-    });
-
   q.actors = actors0.concat(actors1);
-  q.modifiers = modifiers1;
+  const listOfModifiers = x.elements?.find((y) => y.name === 'listOfModifiers');
+  // An absent list lets the builder infer modifiers from the kinetic law.
+  if (listOfModifiers) {
+    q.modifiers = (listOfModifiers.elements ?? [])
+      .filter((y) => y.name === 'modifierSpeciesReference')
+      .map((y) => ({target: resolve(y.attributes?.species)}));
+  }
 
   // add reaction q
   qArr.push(q);
@@ -745,8 +810,8 @@ function eventToQ(x, eventCounter, options = {}, resolve = (id) => id, allocator
   let delay = x.elements?.find((y) => y.name === 'delay');
   if (delay !== undefined) {
     throw new HetaLevelError(
-      `SBML event delay is not supported on import for event "${switcher.id}". `
-      + 'Heta Compiler cannot preserve delayed event execution.'
+      `SBML event delay is not supported on import for event "${switcher.id}". Heta Compiler cannot preserve delayed event execution.`,
+      {diagnosticCode: 'UNSUPPORTED_SBML_EVENT_DELAY', id: switcher.id, path: 'delay'}
     );
   }
   let priority = x.elements?.find((y) => y.name === 'priority');
@@ -798,7 +863,7 @@ function rejectRequiredSBMLPackages(sbml) {
 
   if (packages.length > 0) {
     let details = packages.map(({ name, uri }) => `"${name}" (${uri})`).join(', ');
-    throw new HetaLevelError(`SBML Level 3 package with required="true" is not supported: ${details}.`);
+    throw new HetaLevelError(`SBML Level 3 package with required="true" is not supported: ${details}.`, {diagnosticCode: "INVALID_SBML_DOCUMENT", path: '/sbml', packages});
   }
 }
 
@@ -830,13 +895,14 @@ function rejectUnsupportedCoreMath(sbml) {
 
     if (element.name === 'csymbol'
       && element.attributes?.definitionURL === 'http://www.sbml.org/sbml/symbols/delay') {
-      throw new HetaLevelError('SBML MathML CSymbolDelay is not supported.');
+      throw new HetaLevelError('SBML MathML CSymbolDelay is not supported.',
+        {diagnosticCode: 'UNSUPPORTED_SBML_DELAY_SYMBOL', element: 'csymbol'});
     }
 
     if (element.name === 'ci') {
       let id = element.elements?.[0]?.text?.trim();
       if (speciesReferenceIds.has(id) && !childLocalIds.has(id)) {
-        throw new HetaLevelError(`SBML MathML SpeciesReferenceInMath is not supported: "${id}".`);
+        throw new HetaLevelError(`SBML MathML SpeciesReferenceInMath is not supported: "${id}".`, {diagnosticCode: "INVALID_SBML_EXPRESSION", element: 'ci', id});
       }
     }
 

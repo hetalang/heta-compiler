@@ -2,23 +2,34 @@
 
 ## 0.13.0
 
-- Added support for **Heta language specification 0.6.0**. Heta source identifiers must start with a letter; `true` and `false` are reserved Boolean literals; Euler's number is now `exponentiale`; the core functions `add()` and `multiply()` now accept zero or more arguments; Boolean user-defined functions and canonical `piecewise(value, condition, ..., otherwise)` expressions are supported.
-- Added model-level `NaN`, `Infinity`, and `-Infinity` values for constants and expressions, with target-specific output in JSON/Canonical, DynMS, SBML, Julia, Matlab/SimBiology, and mrgsolve exports. DBSolve, which has no equivalent literals, uses finite saturation values.
-- Added the experimental expression-valued `priority` property to switchers.
+- Added support for **Heta language specification 0.6.0**. Heta identifiers must start with a letter, `true` and `false` are reserved, and Euler's number is `exponentiale`. The core functions `add()` and `multiply()` accept zero or more arguments, including in `#defineFunction` bodies. Heta supports `piecewise(value, condition, ..., otherwise)` and Boolean user-defined functions. Boolean result checks follow function calls, and Heta treats `0` and `1` as Boolean literals only in Boolean positions.
+- Added model-level `NaN`, `Infinity`, and `-Infinity` for constants and expressions, with target-specific output in JSON/Canonical, DynMS, SBML, Julia, MATLAB/SimBiology, and mrgsolve. DBSolve uses finite saturation values.
+- Added experimental expression-valued switcher `priority`, including import from SBML event `<priority>`.
 - Changed component validation and defaults: `@TimeSwitcher.start` is required in concrete namespaces, custom `@TimeScale` components require `slope` and `intercept`, and `reversible` is no longer implicitly added to processes and reactions.
 - Tightened namespace and table-module handling: `#importNS` validates prefixes and preserves the destination time scale `t`; table Boolean fields accept only `true`, `false`, `0`, or `1`, and switcher `active` is included in table output.
-- Improved expression handling: Boolean result validation now propagates through function calls, and literal `0`/`1` is normalized only in Boolean contexts; fixed a separate crash caused by variadic core functions inside `#defineFunction`.
 - Updated the bundled `qsp-functions.heta`: inverse hyperbolic helpers now use the `asinh`/`acosh` naming family, and new `quotient`, `rem`, and `implies` helpers were added.
-- Improved **SBML import** compatibility: event `<priority>` is imported as an expression, Level 2 defaults are handled correctly, imported identifiers are renamed safely, and generated event/rate/local-parameter identifiers are collision-safe.
+- **SBML import** now accepts MathML `<infinity/>` and `<notanumber/>` as `Infinity` and `NaN`. It applies SBML Level 2 defaults for omitted `reversible` and `constant` attributes, renames invalid identifiers, and prevents collisions when generating event, rate-rule, and local parameter identifiers.
 - SBML import now rejects required Level 3 extension packages and unsupported semantics instead of silently discarding them, including event `<delay>`, `CSymbolDelay`, and references to `SpeciesReference` identifiers in MathML. Events without a trigger no longer create invalid switchers.
-- Improved **SBML export** correctness for special numeric values, inverse trigonometric functions, `sign()`, optional `reversible`, empty events, and numeric switcher priorities in L3V1/L3V2.
-- Updated **DynMS export** from version 0.2.2 to 0.3.0: expressions are now direct MathJSON values, models declare `timeVariable.id`, extended numeric values use MathJSON number objects, and event priorities may be expressions; see [DynMS change log](docs/dynms/CHANGELOG.md).
+- **SBML export** now handles inverse trigonometric functions, `sign()`, optional `reversible`, empty events, and numeric switcher priorities in L3V1/L3V2.
+- Updated **DynMS export** from 0.2.2 to 0.3.0. Expressions use direct MathJSON values, models declare `timeVariable.id`, and event priorities may be expressions. See the [DynMS changelog](docs/dynms/CHANGELOG.md).
 - Unit hashes now use the `units_` prefix, preventing generated identifiers from starting with an underscore.
 - Removed the experimental ModelingToolkit (`MT`) export format.
 - Removed inline `#export` actions. Define exports in the declaration file's `export` array or with the CLI `--export` option.
-- Improved installation guidance and automated installation checks for Homebrew and WinGet; clarified supported macOS versions and npm installation options for older macOS and Intel Macs.
-- Updated Teams release notifications to use Adaptive Cards with a link to the release.
 - Improved circular-dependency diagnostics by showing implicit species compartment normalization in reported cycles.
+
+## 0.12.4
+
+- Added diagnostic codes and context to build messages and improved validation of modules, expressions, and units.
+- Added `--log-format` for text or JSON build logs and `heta --dynms-version` to show the bundled DynMS version.
+- The CLI now reports unknown commands and suggests corrections for typos.
+- Added experimental model auditing with `heta build --audit` and a Markdown report.
+- Reaction modifiers are now inferred from rate expressions when omitted, including in SBML imports.
+- Allowed function arguments in conditional expressions and rejected duplicate argument names.
+- Corrected the built-in `litre` unit to `(0.1 metre)^3`.
+- Fixed multi-argument `add` and `multiply` in MATLAB and SimBiology exports.
+- Fixed logarithm export for mrgsolve and compartment scaling for concentration species in DynMS.
+- Fixed the `heta` command for WinGet installations without administrator rights.
+- Updated dependencies to address known security vulnerabilities.
 
 ## 0.12.3
 

@@ -10,9 +10,15 @@ const {
   HetaLevelError
 } = require('./entry-common');
 
-const { Transport, StdoutTransport, StringTransport } = require('./logger');
+const { Logger, Transport, StdoutTransport, StringTransport, JSONTransport } = require('./logger');
+
+const runAudit = require('./audit/run');
 
 Builder._templates = require('./compiled-templates').templates;
+Builder.prototype.audit = function(auditConfig) {
+  runAudit(this, auditConfig);
+  return this;
+};
 
 module.exports = {
   Builder,
@@ -21,7 +27,9 @@ module.exports = {
   ModuleSystem,
   HetaLevelError,
   
+  Logger,
   Transport,
   StdoutTransport,
-  StringTransport
+  StringTransport,
+  JSONTransport
 };

@@ -138,7 +138,8 @@ class Namespace extends Map {
       var sortedGraph = graph
         .sort()
         .reverse(); // independent should be at the beginning
-    } catch(err) { // catch cycling
+    } catch(error) { // catch cycling
+      if (error instanceof HetaLevelError || !Array.isArray(error?.circular)) throw error;
       const hasCompartmentDependency = (component) => {
         return includeCompartmentDep
           && component.instanceOf('Species')
@@ -149,7 +150,7 @@ class Namespace extends Map {
 
       // Remove constants and records with numeric assignments, unless a
       // concentration has an implicit dependency on its compartment.
-      let infoLine = err.circular
+      let infoLine = error.circular
         .map((id) => this.get(id))
         .filter((component) => {
           return component.instanceOf('Record')
@@ -168,9 +169,10 @@ class Namespace extends Map {
           return `  ${record.index}${compartment}${expression};`;
         })
         .join('\n');
-      let error = new HetaLevelError(`Circular dependency in context "${context}" for expressions: \n` + infoLine);
-      error.circular = err.circular;
-      throw error;
+      throw new HetaLevelError(
+        `Circular dependency in context "${context}" for expressions: \n` + infoLine,
+        {diagnosticCode: 'CIRCULAR_RECORD_DEPENDENCY', circular: error.circular}
+      );
     }
 
     // if record not in graph than -1 and will be first
@@ -232,8 +234,9 @@ class Namespace extends Map {
     let logger = this.container.logger;
     try {
       this.sortExpressionsByContext(scope, includeCompartmentDep);
-    } catch (e) {
-      logger.error(e.message, {type: 'CircularError'});
+    } catch (error) {
+      if (!(error instanceof HetaLevelError)) throw error;
+      logger.error(error.message, error.opt);
     }
   }
 }

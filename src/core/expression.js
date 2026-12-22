@@ -3,6 +3,15 @@ const { create, all } = require('mathjs');
 const math = create(all);
 const _calcUnit = require('./math-calc-unit');
 const { uniqBy } = require('../utils');
+const HetaLevelError = require('../heta-level-error');
+
+// https://hetalang.github.io/specifications/math.html#operators
+// Values are mathjs OperatorNode.fn names.
+const supportedOperators = new Set([
+  'add', 'subtract', 'multiply', 'divide', 'pow', 'unaryPlus', 'unaryMinus',
+  'larger', 'largerEq', 'smaller', 'smallerEq', 'equal', 'unequal',
+  'and', 'or', 'xor', 'not'
+]);
 
 const MAX_FUNCTION_SUBSTITUTIONS = 10000;
 
@@ -28,13 +37,14 @@ class Expression {
    * Parses a string or number into an `Expression`.
    *
    * @param {string|number} exprStringOrNumber Expression source.
-   * @param {object} options Parsing options.
+   * @param {object} [options] Parsing options.
+   * @param {string[]} [options.functionArguments] Names of arguments in a function definition.
    * @param {boolean} options.booleanContext Treat the whole expression as a
    * boolean position, accepting literal `0` and `1` as `false` and `true`.
    *
    * @returns {Expression} Parsed expression.
    */
-  static fromString(exprStringOrNumber, { booleanContext = false } = {}){
+  static fromString(exprStringOrNumber, { booleanContext = false, functionArguments = [] } = {}){
     if (typeof exprStringOrNumber !== 'string' && typeof exprStringOrNumber !== 'number')
       throw new TypeError('Expected <string> or <number>, got ' + JSON.stringify(exprStringOrNumber));
 
@@ -42,8 +52,12 @@ class Expression {
 
     try {
       var exprParsed = math.parse(exprString);
-    } catch(e) {
-      throw new TypeError('Cannot parse MathExpr properly. ' + e.message);
+    } catch(error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      throw new HetaLevelError(
+        'Cannot parse MathExpr properly. ' + error.message,
+        {diagnosticCode: 'INVALID_EXPRESSION', expression: exprString}
+      );
     }
 
     // Check BlockNode and other unsupported syntax
@@ -55,28 +69,38 @@ class Expression {
       return supportedNodeTypes.indexOf(node.type) === -1;
     });
     if (unsupportedNodes.length > 0) {
-      throw new TypeError('Unsupported MathExpr syntax');
+      throw new HetaLevelError(
+        'Unsupported MathExpr syntax',
+        {diagnosticCode: 'INVALID_EXPRESSION', expression: exprString, nodeTypes: [...new Set(unsupportedNodes.map(node => node.type))]}
+      );
     }
 
     exprParsed = _normalizeBooleanLiterals(exprParsed, booleanContext);
 
     // additional check of expressions
     exprParsed.traverse((node) => { // recursive forEach
-      /*if (node.type === 'ConditionalNode') { // check that ternary has boolean expression
+      if (node.type === 'OperatorNode' && !supportedOperators.has(node.fn)) {
+        throw new HetaLevelError(
+          `Unsupported operator "${node.op}" in expression.`,
+          {diagnosticCode: 'INVALID_EXPRESSION', expression: exprString, operator: node.op}
+        );
+      }
+      if (node.type === 'ConditionalNode') {
         let cond = node.condition;
-        if (!cond.hasBooleanResult()) {
-          let msg = `Ternary operator must have a boolean condition, got "${cond.toString()}"`;
-          throw new TypeError(msg);
+        let unwrappedCondition = _removeParenthesis(cond);
+        // XXX: Function arguments may be boolean; their types are not checked at call sites yet.
+        let isFunctionArgument = unwrappedCondition.type === 'SymbolNode' && functionArguments.includes(unwrappedCondition.name);
+        // User-defined calls have no binding at parse time.
+        const hasFunctionCall = unwrappedCondition.filter((part) => part.type === 'FunctionNode').length > 0;
+        if (!isFunctionArgument && !hasFunctionCall && !new Expression(cond).hasBooleanResult()) {
+          throw new HetaLevelError(
+            `Condition "${cond.toString()}" must be a boolean expression.`,
+            {diagnosticCode: 'INVALID_EXPRESSION', expression: exprString, condition: cond.toString()}
+          );
         }
-      } else */
+      }
       if (node.type === 'FunctionNode' && node.fn.name === 'piecewise') {
         _validatePiecewise(node);
-      } else if (node.type === 'AssignmentNode') { // check = sign
-        let msg = `Assign (=) symbol must not be in expression, got "${exprParsed.toString()}"`;
-        throw new TypeError(msg);
-      } else if (node.type === 'AccessorNode') {
-        let msg = 'Wrong syntax';
-        throw new TypeError(msg);
       }
     });
 
@@ -279,18 +303,19 @@ class Expression {
   /**
    * Lists function calls used by the expression.
    *
-   * @returns {math.FunctionNode[]} Unique function nodes.
+   * @param {boolean} unique Whether to return only the first call of each function.
+   * @returns {math.FunctionNode[]} Function call nodes.
    */
-  functionList() {
+  functionList(unique = true) {
     let list = this.exprParsed
       .filter((node, path/*, parent*/) => node.type === 'FunctionNode');
 
-    return uniqBy(list, (x) => x.name);
+    return unique ? uniqBy(list, (x) => x.name) : list;
   }
   /**
    * Checks whether the expression has a boolean result.
    *
-   * @returns {boolean} `true` for boolean operators, constants, or bound function definitions.
+   * @returns {boolean} Whether the expression has a boolean result.
    */
   hasBooleanResult(visitedFunctionDefs = new Set()){
     const operators = [
@@ -315,10 +340,15 @@ class Expression {
     if (isBooleanFunction) {
       // Function references are attached during binding.
       visitedFunctionDefs.add(node.fnObj);
-      return node.fnObj.math.hasBooleanResult(visitedFunctionDefs);
+      const isBoolean = node.fnObj.math.hasBooleanResult(visitedFunctionDefs);
+      visitedFunctionDefs.delete(node.fnObj);
+      return isBoolean;
     }
+    let isBooleanConditional = node.type === 'ConditionalNode'
+      && new Expression(node.trueExpr).hasBooleanResult(visitedFunctionDefs)
+      && new Expression(node.falseExpr).hasBooleanResult(visitedFunctionDefs);
 
-    return isBooleanOperator || isBooleanValue;
+    return isBooleanOperator || isBooleanValue || isBooleanConditional;
   }
   /**
    * Calculates expression units in the context of a model component.
@@ -413,7 +443,10 @@ function _validatePiecewise(node) {
 function _substituteFunctionDef(fnDef, argNodes = []) {
   // check arguments
   if (fnDef.arguments.length > argNodes.length) {
-    throw new TypeError(`Function "${fnDef.id}" requires minimum ${fnDef.arguments.length} arguments, got ${argNodes.length}`);
+    throw new HetaLevelError(
+      `Function "${fnDef.id}" requires minimum ${fnDef.arguments.length} arguments, got ${argNodes.length}`,
+      {diagnosticCode: 'FUNCTION_ARGUMENT_COUNT', functionId: fnDef.id, requiredArguments: fnDef.arguments.length, providedArguments: argNodes.length}
+    );
   }
 
   // Expand calls in arguments first: nodes returned from `transform` are not

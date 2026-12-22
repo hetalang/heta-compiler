@@ -2,8 +2,8 @@ const { Expression } = require('../core/expression');
 
 const arithmeticFunctions = {
   add: 'plus',
-  subtract: 'minus',
   multiply: 'times',
+  subtract: 'minus',
   divide: 'rdivide'
 };
 

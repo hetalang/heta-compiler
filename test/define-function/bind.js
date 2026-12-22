@@ -1,6 +1,7 @@
 /* global describe, it*/
 const { expect } = require('chai');
 const { Container } = require('../../src');
+const { Builder } = require('../../src/builder');
 
 let qArr1 = [
   // #defineFunction
@@ -16,13 +17,33 @@ let qArr2 = [
   { id: 'f7', action: 'defineFunction', arguments: ['x', 'y'], math: 'sss(x)^2' },
 ];
 describe('Proper binding of functionDefinition', () => {
+  it('rejects repeated argument names during a build without an audit', () => {
+    const source = [
+      {id: 'bad', action: 'defineFunction', arguments: ['x', 'x'], math: 'x'},
+      {id: 'good', action: 'defineFunction', arguments: ['x', 'X'], math: 'x + X'}
+    ];
+    const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
+      () => JSON.stringify(source)).run();
+
+    const errors = builder.container.hetaErrors();
+    expect(errors).to.have.lengthOf(1);
+    expect(errors[0].opt).to.deep.equal({
+      diagnosticCode: 'DUPLICATE_FUNCTION_ARGUMENT',
+      id: 'bad',
+      path: 'arguments',
+      duplicateArguments: ['x']
+    });
+    expect(builder.container.functionDefStorage.has('bad')).to.equal(false);
+    expect(builder.container.functionDefStorage.has('good')).to.equal(true);
+  });
+
   var c1;
   it('Load proper elements', () => {
     c1 = new Container();
     c1.loadMany(qArr1);
     c1.knitMany();
 
-    expect(c1.defaultLogs).lengthOf(1);
+    expect(c1.defaultLogs).lengthOf(0);
     c1.defaultLogs.length = 0;
   });
   

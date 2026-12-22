@@ -5,16 +5,24 @@
 // 1 - unexpected error
 // 2 - error because of wrong input
 
-const { Command } = require('commander');
+const { Command, Option } = require('commander');
 const program = new Command();
 const fs = require('fs-extra');
 const path = require('path');
 // The SEA build replaces this import with ../src/compiled.js at bundle time.
-const { Builder, StdoutTransport, Transport } = require('../src');
+const { Builder, Logger, StdoutTransport, StringTransport, JSONTransport } = require('../src');
 const YAML = require('js-yaml'); // https://www.npmjs.com/package/js-yaml
 const { bugs } = require('../package');
 const colors = require('colors');
 const { printVersionMessage } = require('./print-version-message');
+const renderAuditReport = require('../src/audit/render-report');
+
+class CLILevelError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'CLILevelError';
+  }
+}
 
 let contactMessage = colors.bgRed(`
  +-------------------------------------------------------------------+ 
@@ -40,18 +48,23 @@ program
   .option('-e, --export <formats>', 'export formats: "JSON,XLSX" or "{format:JSON},{format:XLSX,omitRows:3}"')
   // cli level
   .option('-d, --declaration <filepath>', 'declaration file name without extension to search throught extensions: ["", ".json", ".yml"]')
+  .option('--audit', 'Run the model audit after compilation and export.')
+  .option('--audit-config <filepath>', 'Set the YAML configuration path used by --audit.')
   .option('--skip-updates', 'Skip checking newer version of heta-compiler.') // checking newer version of heta-compiler
-  .option('--log-level <debug|info|warn|error|crit>', 'Set log level to display.', 'info')
+  .option('--log-level <debug|info|warn|error|crit>', 'Set minimum log level for console and log file.', 'info')
   .option('-L, --log-mode <never|error|always>', 'When to create log file.', 'error')
   .option('--log-path <filepath>', 'Set log file path.', 'build.log')
-  //.options('--log-format <json|text>', 'Set log format.', 'text') // not implemented
+  .addOption(new Option('--log-format <text|json>', 'Set log file format.')
+    .choices(['text', 'json']).default('text'))
   .parse(process.argv);
 
-let logStream = null;
-function message(message) {
-  process.stdout.write(message + '\n');
-  logStream?.write(message + '\n');
-}
+const logEntries = [];
+const LogTransport = program.opts().logFormat === 'json' ? JSONTransport : StringTransport;
+const logger = new Logger()
+  .addTransport(new StdoutTransport(program.opts().logLevel))
+  .addTransport(new LogTransport(program.opts().logLevel, logEntries));
+let logFilePath = null;
+let auditReport;
 
 async function main() {
   let args = program.args;   // target directory
@@ -61,17 +74,18 @@ async function main() {
   let targetDir = path.normalize(args[0] || '.');
   let targetDirAbs = path.resolve(targetDir);
   if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) { // check if it does not exist or not a directory
-    message(`Target directory "${targetDir}" does not exist.\nSTOP!`);
-    process.exit(2); // BRAKE
+    throw new CLILevelError(`Target directory "${targetDir}" does not exist.`);
   }
   
   // set targetDir as working directory
   process.chdir(targetDir);
   
-  // init logging to file
-  logStream = fs.createWriteStream(cliOptions.logPath, { flags: 'w' }); // or 'a' to append
+  logFilePath = path.resolve(targetDirAbs, cliOptions.logPath);
+  if (fs.existsSync(logFilePath) && fs.lstatSync(logFilePath).isFile()) {
+    fs.unlinkSync(logFilePath);
+  }
 
-  message(`Running compilation in directory "${targetDirAbs}"...\n`); // global path
+  process.stdout.write(`Running compilation in directory "${targetDirAbs}"...\n`);
 
   // 0. empty declaration
   let declaration = {options: {}, importModule: {}, export: []};
@@ -85,23 +99,26 @@ async function main() {
     .indexOf(true);
   // is declaration file found ?
   if (!cliOptions.declaration && extensionNumber === -1) {
-    message('No declaration file, running with defaults...\n');
+    logger.info('No declaration file, running with defaults...', {});
   } else if (extensionNumber === -1) {
-    message(`Declaration file "${cliOptions.declaration}" not found.\nSTOP!`);
-    process.exit(2); // BRAKE
+    throw new CLILevelError(`Declaration file "${cliOptions.declaration}" not found.`);
   } else {
     let declarationFile = searches[extensionNumber];
-    message(`Reading declaration file "${declarationFile}"...\n`);
-    let declarationText = fs.readFileSync(declarationFile);
+    logger.info(`Reading declaration file "${declarationFile}"...`, {});
+    let declarationText;
+    try {
+      declarationText = fs.readFileSync(declarationFile);
+    } catch (error) {
+      throw new CLILevelError(`Cannot read declaration file "${declarationFile}": ${error.message}`);
+    }
     try {
       let declarationFromFile = YAML.load(declarationText);
       if (typeof declarationFromFile !== 'object'){
         throw new Error('Not an object.');
       }
       Object.assign(declaration, declarationFromFile);
-    } catch (e) {
-      message(`Wrong format of declaration file: \n"${e.message}"\n`);
-      process.exit(2); // BRAKE
+    } catch (error) {
+      throw new CLILevelError(`Wrong format of declaration file: \n"${error.message}"`);
     }
   }
 
@@ -109,9 +126,8 @@ async function main() {
   // parse export
   try {
     var exportItems = parseExportOption(cliOptions.export);
-  } catch (e) {
-    message(`Wrong format of export option: "${cliOptions.export}"\n`);
-    process.exit(2); // BRAKE
+  } catch (error) {
+    throw new CLILevelError(`Wrong format of export option: "${cliOptions.export}"`);
   }
 
   // update declaration
@@ -122,32 +138,61 @@ async function main() {
   cliOptions.source !== undefined && (declaration.importModule.source = cliOptions.source);
   cliOptions.type !== undefined && (declaration.importModule.type = cliOptions.type);
   cliOptions.export !== undefined && (declaration.export = exportItems);
+  cliOptions.auditConfig !== undefined && (declaration.auditConfig = cliOptions.auditConfig);
 
   // 3. run builder (set declaration defaults internally)
   let builder = new Builder(
     declaration,
     fs.readFileSync,
     fs.outputFileSync,
-    [
-      new StdoutTransport(cliOptions.logLevel), // log to stdout
-      new FileTransport(cliOptions.logLevel, logStream) // log to file
-    ]
+    logger
   ).run();
 
-  return builder;
-}
-
-class FileTransport extends Transport {
-  constructor(level, stream) {
-    super(level);
-    this.stream = stream;
+  if (builder.container.hetaErrors().length > 0) {
+    logger.error('Compilation finished with ERRORS!', {});
+  } else {
+    logger.info('Compilation finished with SUCCESS!', {});
   }
-  analyzer(level, msg, opt, levelNum) {
-    if (levelNum >= this.showLevelNum) {
-      let line = `[${level}]\t${msg}`;
-      this.stream?.write(line + '\n');
+
+  const configFile = declaration.auditConfig;
+  if (cliOptions.audit) {
+    if (builder.logger.hasErrors) {
+      logger.warn('Audit skipped because of compilation errors.');
+      return builder;
+    }
+
+    const {defaultLogs} = builder.container;
+    auditReport = {
+      filePath: path.join(targetDirAbs, 'audit-report.md'),
+      logs: defaultLogs,
+      start: defaultLogs.length
+    };
+    let auditConfig;
+    if (typeof configFile === 'string') {
+      logger.info(`Reading audit configuration file "${configFile}"...`);
+      let configText;
+      try {
+        configText = fs.readFileSync(configFile, 'utf8');
+      } catch (error) {
+        throw new CLILevelError(`Cannot read audit configuration file "${configFile}": ${error.message}`);
+      }
+      try {
+        auditConfig = YAML.load(configText) ?? null;
+      } catch (error) {
+        throw new CLILevelError(`Wrong format of audit configuration file "${configFile}": ${error.message}`);
+      }
+    }
+
+    builder.audit(auditConfig);
+
+    if (builder.container.hetaErrors().length > 0) {
+      logger.error('Audit finished with ERRORS!', {auditFinished: true});
+    } else {
+      logger.info('Audit finished with SUCCESS!', {auditFinished: true});
     }
   }
+
+  return builder;
 }
 
 function parseExportOption(value = '') {
@@ -169,32 +214,43 @@ Promise.all([
   !program.opts().skipUpdates && printVersionMessage()
 ]).then(([builder]) => {
   if (builder.container.hetaErrors().length > 0) {
-    message('Compilation ERROR! See logs.\n'); 
     process.exitCode = 2; // ERROR
   } else {
-    message('Compilation OK!\n');
     process.exitCode = 0; // OK
   }
 }).catch((error) => {
-  if (error.name === 'HetaLevelError') {
-    message('Error: ' + error.message + '\nSTOP!\n');
+  if (error instanceof CLILevelError || error.name === 'HetaLevelError') {
+    logger.error('Fast stop: ' + error.message, {...error.opt, fast: true});
     process.exitCode = 2;
   } else {
-    message(contactMessage + '\n');
-    message(error.stack);
+    logger.log('crit', contactMessage + '\n' + error.stack, {fast: true});
     process.exitCode = 1; // unexpected error
   }
 }).finally(() => {
-  const { logMode, logPath } = program.opts();
+  const { logMode, logFormat } = program.opts();
+  const shouldSave = logMode !== 'never'
+    && (logMode !== 'error' || process.exitCode !== 0);
 
-  let toDelete = logMode === 'never' 
-      || (logMode === 'error' && process.exitCode === 0);
-
-  const closeLogStream = logStream
-    ? new Promise((resolve) => logStream.end(resolve))
-    : Promise.resolve();
-
-  return closeLogStream.then(() => {
-    toDelete && fs.removeSync(logPath);
-  });
+  if (logFilePath && shouldSave) {
+    try {
+      const content = logFormat === 'json'
+        ? JSON.stringify(logEntries, null, 2) + '\n'
+        : (logEntries.length ? logEntries.join('\n') + '\n' : '');
+      fs.writeFileSync(logFilePath, content);
+    } catch (error) {
+      process.stderr.write(`Cannot save log file "${logFilePath}": ${error.message}\n`);
+      process.exitCode = 1;
+    }
+  }
+  if (auditReport) {
+    const {filePath, logs, start} = auditReport;
+    try {
+      fs.writeFileSync(filePath, renderAuditReport(logs.slice(start)));
+    } catch (error) {
+      process.stderr.write(`Cannot save audit report "${filePath}": ${error.message}\n`);
+      process.exitCode = 1;
+    }
+  }
+  const output = process.exitCode === 0 ? process.stdout : process.stderr;
+  output.write(`EXIT ${process.exitCode}.\n`);
 });

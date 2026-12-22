@@ -48,7 +48,11 @@
               "Negate",
               "sbml__r_1"
             ],
-            "rate_sbml__species_1"
+            [
+              "Multiply",
+              "rate_sbml__species_1",
+              "sbml__comp_1"
+            ]
           ]
         }
       ],

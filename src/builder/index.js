@@ -2,6 +2,7 @@ const path = require('path');
 const declarationSchema = require('./declaration-schema');
 const { ajv } = require('../ajv');
 const Container = require('../container');
+const { Logger } = require('../logger');
 const HetaLevelError = require('../heta-level-error');
 const ModuleSystem = require('../module-system');
 const semver = require('semver');
@@ -20,9 +21,13 @@ const { version } = require('../../package');
  * [platform file format]{@link https://hetalang.github.io/heta-compiler/platform-file}.
  * @param {Function} fileReadHandler Reads module content by filename and returns text.
  * @param {Function} fileWriteHandler Writes exported content by filename.
- * @param {Transport[]} transportArray Logger transports attached to the builder logger.
+ * @param {Logger} logger Shared logger. If omitted, creates an internal logger
+ *    storing events at `info` and above in `container.defaultLogs`, without console
+ *    output. Supplied loggers also receive this diagnostic storage; events logged
+ *    before construction are not replayed.
  *
  * @property {Container} container Main platform storage.
+ * @property {Set<string>} sourceFiles Entry file and recursive includes after module loading.
  * @property {Logger} logger Logger shared with `container.logger`.
  * @property {string} _distDirname Directory where export files are written, from `declaration.options.distDir`.
  * @property {string} _metaDirname Directory where debug meta files are written, from `declaration.options.metaDir`.
@@ -34,16 +39,12 @@ class Builder {
     declaration = {},
     fileReadHandler = (fn) => { throw new Error('File read is not set for Builder'); }, // must return text
     fileWriteHandler = (fn, text) => { throw new Error('File write is not set for Builder'); }, // must return undefined
-    transportArray = [], // Builder-level Transport
+    logger = new Logger()
   ) {
-
-    // create container
-    this.container = new Container();
+    // create container with logging available during initialization
+    this.container = new Container(logger);
     this.container._builder = this; // back reference to parent builder
-
-    // set logger and transports
-    let logger = this.logger = this.container.logger;
-    transportArray.forEach((...args) => logger.addTransport(...args));
+    this.logger = logger;
 
     // file handlers
     this.fileReadHandler = fileReadHandler;
@@ -59,20 +60,35 @@ class Builder {
       // convert validation errors to heta errors
       validate.errors.forEach((x) => {
         const errorPath = x.instancePath || x.dataPath || '/';
-        logger.error(`${x.message} (${errorPath})`, {type: 'BuilderError', params: x.params});
+        logger.error(
+          `${x.message} (${errorPath})`,
+          {diagnosticCode: declarationDiagnosticCode(x), path: errorPath, keyword: x.keyword, params: x.params}
+        );
       });
-      throw new HetaLevelError('Wrong structure of platform file.');
+      return; // BRAKE
     }
     
-    // === wrong version throws, if no version stated than skip ===
-    let satisfiesVersion = declaration.builderVersion
-      ? semver.satisfies(version, declaration.builderVersion, { includePrerelease: true })
-      : true;
-    if (!satisfiesVersion) {
-      let msg = `Version "${declaration.builderVersion}" stated in declaration file is not supported by the heta-compiler ${version}.`;
-      logger.error(msg, {type: 'BuilderError'});
+    // wrong version throws, if no version stated than skip
+    if (!!declaration.builderVersion) {
+      let rangeOK = semver.validRange(declaration.builderVersion, { includePrerelease: true });
+      if (!rangeOK) {
+        logger.error(
+          `Version "builderVersion" stated in declaration file has wrong format: "${declaration.builderVersion}".`,
+          {diagnosticCode: 'INVALID_COMPILER_VERSION_REQUIREMENT', range: declaration.builderVersion}
+        );
 
-      throw new HetaLevelError('Version incompatibility.');
+        return; // BRAKE
+      }
+
+      let versionOK = semver.satisfies(version, declaration.builderVersion, { includePrerelease: true });
+      if (!versionOK) {
+        logger.error(
+          `Version "${declaration.builderVersion}" stated in declaration file is not supported by the heta-compiler "${version}".`,
+          {diagnosticCode: 'INCOMPATIBLE_COMPILER_VERSION', range: declaration.builderVersion, version: version}
+        );
+
+        return; // BRAKE
+      }
     }
 
     // assign from declaration
@@ -92,10 +108,13 @@ class Builder {
     
     this.exportArray = [];
     // create "export" instances
-    declaration.export.forEach((exportItem) => {
+    declaration.export.forEach((exportItem, i) => {
       // check the filepath
       if (!!exportItem.filepath && path.isAbsolute(exportItem.filepath)) {
-        logger.error(`Export item property "filepath" must be relative, got ${JSON.stringify(exportItem)}.`, {type: 'BuilderError'});
+        logger.error(
+          `Export item property "filepath" must be relative, got ${JSON.stringify(exportItem)}.`,
+          {diagnosticCode: 'ABSOLUTE_EXPORT_PATH', filepath: exportItem.filepath, itemIndex: i}
+        );
       }
 
       // convert format to lower case to make it case insensitive
@@ -106,9 +125,14 @@ class Builder {
       if (ExportClass) {
         this.exportArray.push(new ExportClass(exportItem));
       } else {
-        logger.error(`Export format "${exportItem.format}" is not supported.`, {type: 'BuilderError'});
+        logger.error(
+          `Export format "${exportItem.format}" is not supported.`,
+          {diagnosticCode: 'UNKNOWN_EXPORT_FORMAT', format: exportItem.format, itemIndex: i, path: 'format'}
+        );
       }
     });
+
+    return; // BRAKE
   }
 
   static _exportClasses = {}; // storing abstract Export classes
@@ -125,13 +149,22 @@ class Builder {
    * @returns {Builder} This builder.
    */
   run() {
+    // Early STOP
+    if (this.logger.hasErrors) return this;
+
     // 1. Parsing
     let ms = new ModuleSystem(this.logger, this.fileReadHandler);
     if (path.isAbsolute(this.importModule.source)) {
-      this.logger.error(`Import module source must be relative, got "${this.importModule.source}".`, {type: 'BuilderError'});
-      throw new HetaLevelError('Import module source must be relative.');
+
+      this.logger.error(
+        `Import module source must be relative, got "${this.importModule.source}".`,
+        {diagnosticCode: 'ABSOLUTE_MODULE_PATH', source: this.importModule.source, target: 'PLATFORM'}
+      );
+
+      return this; // BRAKE
     }
     ms.addModuleDeep(this.importModule.source, this.importModule.type, this.importModule);
+    this.sourceFiles = ms.sourceFiles;
 
     // 2. Modules integration
     if (this.options.debug) {
@@ -151,7 +184,7 @@ class Builder {
       // 3.5 Get platform hash
       // creates temporal canonical representation and make hash
       let canonicalFull = this.container.makeCanonicalFull();
-      this.logger.info(`Platform hash: ${canonicalFull[0].hashSum}`);
+      this.logger.info(`Platform hash: ${canonicalFull[0].hashSum}`, {platformHash: canonicalFull[0].hashSum});
 
       // 4. Binding
       this.logger.info('Setting references in elements, total length ' + this.container.length);
@@ -168,25 +201,34 @@ class Builder {
       this.logger.warn('Empty platform. No elements were loaded.');
     }
 
-    // === STOP if errors ===
-    if (!this.logger.hasErrors) {
-      // 7. Units checking
-      if (this.options.unitsCheck) {
-        this.logger.info('Checking unit\'s consistency.');
-        this.container.checkUnits();
-      } else {
-        this.logger.warn('Units checking skipped. To turn it on set "unitsCheck: true" in declaration.');
-      }
-
-      // 8. Terms checking
-      this.logger.info('Checking unit\'s terms.');
-      this.container.checkTerms();
-
-      // 9. Exports
-      this.exportMany();
-    } else {
+    // Middle STOP
+    if (this.logger.hasErrors) {
       this.logger.warn('Units checking and export were skipped because of errors in compilation.');
+      return this;
     }
+
+    for (const namespace of this.container.namespaceStorage.values()) {
+      if (namespace.isAbstract) continue;
+      for (const reaction of namespace.selectByInstanceOf('Reaction')) {
+        reaction.inferModifiers();
+      }
+    }
+
+    // 7. Units checking
+    if (this.options.unitsCheck) {
+      this.logger.info('Checking unit\'s consistency.');
+      this.container.checkUnits();
+    } else {
+      this.logger.warn('Units checking skipped. To turn it on set "unitsCheck: true" in declaration.',
+        {diagnosticCode: 'UNIT_CHECKS_SKIPPED'});
+    }
+
+    // 8. Terms checking
+    this.logger.info('Checking unit\'s terms.');
+    this.container.checkTerms();
+
+    // 9. Exports
+    this.exportMany();
 
     return this;
   }
@@ -200,22 +242,47 @@ class Builder {
     this.logger.info(`Start exporting to files, total: ${this.exportArray.length}.`);
 
     this.exportArray.forEach((exportItem) => _makeAndSave(exportItem, this._distDirname));
+
+    //return this;
+  }
+
+}
+
+function declarationDiagnosticCode(error) {
+  if (error.keyword === 'errorMessage' && error.params?.errors?.length) {
+    return declarationDiagnosticCode(error.params.errors[0]);
+  }
+  switch (error.keyword) {
+  case 'required': return 'PLATFORM_DECLARATION_MISSING_PROPERTY';
+  case 'type': return 'PLATFORM_DECLARATION_INVALID_PROPERTY_TYPE';
+  case 'additionalProperties':
+  case 'not': return 'PLATFORM_DECLARATION_UNKNOWN_PROPERTY';
+  default: return 'PLATFORM_DECLARATION_INVALID_VALUE';
   }
 }
 
 function _makeAndSave(exportItem, pathPrefix) {
   let { logger, fileWriteHandler } = exportItem._builder;
   let absPath = path.join(pathPrefix, exportItem.filepath);
-  let msg = `Exporting to "${absPath}" of format "${exportItem.format}"...`;
-  logger.info(msg);
+  logger.info(`Exporting to "${absPath}" of format "${exportItem.format}"...`);
 
-  exportItem.make().forEach((out) => {
+  try {
+    var outputs = exportItem.make();
+  } catch (error) {
+    if (!(error instanceof HetaLevelError)) throw error;
+    logger.error(
+      error.message,
+      {...error.opt, format: exportItem.format}
+    );
+    return;
+  }
+
+  outputs.forEach((out) => {
     let filePath = [absPath, out.pathSuffix].join('');
     try {
       fileWriteHandler(filePath, out.content);
-    } catch (err) {
-      let msg =`Heta compiler cannot export to file: "${err.path}": ${err.message}`;
-      logger.error(msg, {type: 'ExportError'});
+    } catch (error) {
+      logger.error(`Heta compiler cannot export to file: "${error.path}": ${error.message}`, {});
     }
   });
 }

@@ -591,9 +591,9 @@ _Skipped cell means no conversion_
 |`divide(x, y)`|`x / y`|`/(x, y)`|`x / y`|`rdivide(x, y)`|
 |`exp(x)`| | | | |
 |`floor(x)`| | | | |
-|`ln(x)`| |`NaNMath.log(x)`| | |
+|`ln(x)`| |`NaNMath.log(x)`|`log(x)`|`log(x)`|
 |`log(x)`| |`NaNMath.log(x)`| |`log(x)`|
-|`logbase(x, base)`|`log(x) / log(base)`|`(NaNMath.log(x) / NaNMath.log(base))`|`log(x) / log(base)`|`(log(x)/log(base))`|
+|`logbase(x, base)`|`log(x) / log(base)`|`(NaNMath.log(x) / NaNMath.log(base))`|`(log(x) / log(base))`|`(log(x)/log(base))`|
 |`log10(x)`| |`NaNMath.log10(x)`| | |
 |`log2(x)`|`log(x) / log(2)`|`NaNMath.log2(x)`| |`(log(x)/log(2))`|
 |`multiply()`|`1`|`*()`|`1.0`|`1`|
@@ -633,6 +633,8 @@ Nested arithmetic functions retain their grouping. For example, `divide(add(a, b
 
 _Conversion to SBML's MathML_
 
+The logarithm rows below show the emitted Content MathML fragments without the outer `<math>` element. In Content MathML, `<log/>` without `<logbase>` means base 10.
+
 | | SBML |
 |--|--|
 |`abs(x)`|`<apply><abs/>(x)</apply>`|
@@ -644,11 +646,11 @@ _Conversion to SBML's MathML_
 |`divide(x, y)`|`<apply><divide/>(x) (y)</apply>`|
 |`exp(x)`|`<apply><exp/>(x)</apply>`|
 |`floor(x)`|`<apply><floor/>(x)</apply>`|
-|`ln(x)`|`<apply><ln/>(x)</apply>`|
-|`log(x)`|`<apply><ln/>(x)</apply>`|
-|`logbase(x, base)`|`<apply><log/><logbase>(base)</logbase>(x)</apply>`|
-|`log10(x)`|`<apply><log/>(x)</apply>`|
-|`log2(x)`|`<apply><log/><logbase><cn>2</cn></logbase>(x)</apply>`|
+|`ln(x)`|`<apply><ln/><ci>x</ci></apply>`|
+|`log(x)`|`<apply><ln/><ci>x</ci></apply>`|
+|`logbase(x, base)`|`<apply><log/><logbase><ci>base</ci></logbase><ci>x</ci></apply>`|
+|`log10(x)`|`<apply><log/><ci>x</ci></apply>`|
+|`log2(x)`|`<apply><log/><logbase><cn>2</cn></logbase><ci>x</ci></apply>`|
 |`multiply()`|`<apply><times/></apply>`|
 |`multiply(x)`|`<apply><times/>(x)</apply>`|
 |`multiply(x, y, ...)`|`<apply><times/>(x) (y) ...</apply>`|

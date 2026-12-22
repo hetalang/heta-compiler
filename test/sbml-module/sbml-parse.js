@@ -4,6 +4,29 @@ const { SBMLParse, SBMLParseDetailed } = require('../../src/module-system/sbml-p
 const { _toMathExpr } = require('../../src/module-system/to-math-expr');
 const HetaLevelError = require('../../src/heta-level-error');
 const { Builder } = require('../../src/builder');
+const { Logger } = require('../../src/logger');
+
+describe('SBML MathML non-finite numbers', () => {
+  it('imports Infinity and NaN as Heta expressions', () => {
+    expect(_toMathExpr({name: 'math', elements: [{name: 'infinity'}]})).to.equal('Infinity');
+    expect(_toMathExpr({name: 'math', elements: [{name: 'notanumber'}]})).to.equal('NaN');
+  });
+});
+
+describe('SBML reaction modifiers', () => {
+  it('preserves explicit modifier lists and leaves absent lists for inference', () => {
+    const xml = `<sbml><model><listOfReactions>
+      <reaction id="automatic"/>
+      <reaction id="empty"><listOfModifiers/></reaction>
+      <reaction id="manual"><listOfModifiers><modifierSpeciesReference species="E"/></listOfModifiers></reaction>
+    </listOfReactions></model></sbml>`;
+    const reactions = SBMLParse(xml).filter(({class: className}) => className === 'Reaction');
+    expect(reactions.map(({id}) => id)).to.deep.equal(['automatic', 'empty', 'manual']);
+    expect(reactions[0]).not.to.have.property('modifiers');
+    expect(reactions[1].modifiers).to.deep.equal([]);
+    expect(reactions[2].modifiers).to.deep.equal([{target: 'E'}]);
+  });
+});
 const fs = require('fs');
 const path = require('path');
 
@@ -289,7 +312,7 @@ describe('SBML rate rules for concentration species', () => {
       { id: 'test', options: {}, importModule: { type: 'sbml', source: 'model.xml' }, export: [] },
       () => Buffer.from(xml),
       () => {},
-      [(level, message, details) => logs.push({ level, message, details })]
+      new Logger().addTransport((level, message, details) => logs.push({ level, message, details }))
     );
 
     builder.run();
@@ -299,7 +322,7 @@ describe('SBML rate rules for concentration species', () => {
     expect(warnings).to.have.length(1);
     expect(warnings[0]).to.deep.include({
       level: 'warn',
-      details: { type: 'SBMLImportWarning', target: '_s', compartment: 'cell' }
+      details: { type: 'SBMLImportWarning', diagnosticCode: 'SBML_RATE_RULE_CONCENTRATION_SEMANTICS', target: '_s', compartment: 'cell' }
     });
     expect(warnings[0].message).to.include('Process "rate_sbml__s_1"');
     expect(warnings[0].message).to.include('exported simulations may differ from SBML semantics');
@@ -352,13 +375,13 @@ describe('SBML Level 3 packages', () => {
       { id: 'test', options: {}, importModule: { type: 'sbml', source: 'model.xml' }, export: [] },
       () => Buffer.from(xml),
       () => {},
-      [(level, message, details) => logs.push({ level, message, details })]
+      new Logger().addTransport((level, message, details) => logs.push({ level, message, details }))
     );
 
     expect(() => builder.run()).not.to.throw();
     expect(builder.logger.hasErrors).to.equal(true);
     expect(logs.find((log) => log.level === 'error')).to.nested.include({
-      'details.type': 'ModuleError',
+      'details.diagnosticCode': 'INVALID_SBML_DOCUMENT',
       'details.filename': 'model.xml'
     });
   });
@@ -422,7 +445,7 @@ describe('SBML-import identifier renaming', () => {
       { id: 'test', options: {}, importModule: { type: 'sbml', source: 'model.xml' }, export: [] },
       () => Buffer.from(xml),
       () => {},
-      [(level, message, details) => logs.push({ level, message, details })]
+      new Logger().addTransport((level, message, details) => logs.push({ level, message, details }))
     );
 
     builder.run();

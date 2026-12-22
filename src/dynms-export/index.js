@@ -1,5 +1,5 @@
 const DYNMS_SCHEMA = 'https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json';
-const DYNMS_VERSION = '0.3.0';
+const DYNMS_VERSION = require('../dynms/dynms.schema.json').properties.dynms.const;
 
 const { AbstractExport } = require('../abstract-export');
 const pkg = require('../../package');
@@ -59,6 +59,10 @@ class DynMS extends AbstractExport {
     let scenarios = [...this._builder.container.scenarioStorage.values()]
       .filter((scenario) => selectedModels.has(scenario.model))
       .map((scenario) => {
+        if (!scenario.tspan) {
+          throw new Error(`Scenario "${scenario.id}" cannot be exported to DynMS because "tspan" is required.`);
+        }
+
         let dynmsScenario = {
           id: scenario.id,
           model: scenario.model,

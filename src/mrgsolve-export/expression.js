@@ -1,5 +1,5 @@
 const { Expression } = require('../core/expression');
-const { ConstantNode, FunctionNode, OperatorNode } = require('mathjs');
+const { ConstantNode, FunctionNode, OperatorNode, ParenthesisNode } = require('mathjs');
 
 const infixOperators = {
   add: '+',
@@ -21,9 +21,12 @@ function convertInfixFunctions(node) {
     }
     return new OperatorNode(infixOperators[name], name, converted.args);
   }
+  if (name === 'ln') {
+    return new FunctionNode('log', converted.args);
+  }
   if (name === 'logbase') {
     let args = converted.args;
-    return new OperatorNode('/', 'divide', [new FunctionNode('log', [args[0]]), new FunctionNode('log', [args[1]])]);
+    return new ParenthesisNode(new OperatorNode('/', 'divide', [new FunctionNode('log', [args[0]]), new FunctionNode('log', [args[1]])]));
   }
   return converted;
 }
@@ -119,8 +122,10 @@ Expression.prototype.toCString = function(logger, _mathOptions = {}, substituteB
         return `tgamma(${node.args[0].toString(options)} + 1.0)`;
       }
       if (node.fn.name === 'piecewise') {
-        let msg = `mrgsolve format does not support "piecewise" function, got "${node.toString()}"`;
-        logger && logger.error(msg);
+        logger?.error(
+          `mrgsolve format does not support "piecewise" function, got "${node.toString()}"`,
+          {diagnosticCode: 'MRGSOLVE_UNSUPPORTED_FUNCTION', functionId: 'piecewise', format: 'mrgsolve'}
+        );
         let args = node.args
           .map((arg) => arg.toString(options));
         return `piecewise(${args.join(',')})`;

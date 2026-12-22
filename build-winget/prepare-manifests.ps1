@@ -35,10 +35,11 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($installer)
 try {
     $files = @($archive.Entries | Where-Object { -not $_.FullName.EndsWith('/') })
-    if ($files.Count -ne 1 -or $files[0].FullName -ne 'heta-compiler.exe') {
+    if ($files.Count -ne 1 -or $files[0].FullName -cnotin @('heta.exe', 'heta-compiler.exe')) {
         $actualFiles = $files.FullName -join ', '
-        throw "The ZIP must contain only 'heta-compiler.exe'; found: $actualFiles"
+        throw "The ZIP must contain only 'heta.exe' (or 'heta-compiler.exe' for an older release); found: $actualFiles"
     }
+    $executableName = $files[0].FullName
 }
 finally {
     $archive.Dispose()
@@ -53,6 +54,7 @@ $replacements = @{
     '$PACKAGE_VERSION' = $Version
     '$RELEASE_TAG' = $ReleaseTag
     '$INSTALLER_SHA256' = $installerSha256
+    '$EXECUTABLE_NAME' = $executableName
 }
 
 Get-ChildItem -LiteralPath $templateDirectory -Filter '*.template' -File | ForEach-Object {
