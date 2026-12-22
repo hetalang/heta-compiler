@@ -1,0 +1,94 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:54:50.473Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [
+        {
+          "id": "k1",
+          "value": 1
+        }
+      ],
+      "dynamic": [
+        {
+          "id": "S1_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              1,
+              1
+            ],
+            1
+          ],
+          "derivative": "reaction1"
+        }
+      ],
+      "static": [
+        {
+          "id": "fakeC",
+          "initial": 1
+        }
+      ],
+      "assignments": [
+        {
+          "id": "C",
+          "rhs": "fakeC"
+        },
+        {
+          "id": "S1",
+          "rhs": [
+            "Divide",
+            "S1_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "reaction1",
+          "rhs": [
+            "Divide",
+            [
+              "Multiply",
+              "C",
+              "k1"
+            ],
+            "S1"
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [
+        {
+          "id": "event1",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "S1",
+              2.1
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "fakeC",
+              "rhs": 10
+            }
+          ],
+          "active": true
+        }
+      ],
+      "observables": []
+    }
+  ]
+}

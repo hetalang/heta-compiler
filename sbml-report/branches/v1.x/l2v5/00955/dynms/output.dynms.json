@@ -1,0 +1,355 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T12:04:48.688Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [],
+      "static": [],
+      "assignments": [
+        {
+          "id": "P1",
+          "rhs": "t"
+        },
+        {
+          "id": "P2",
+          "rhs": [
+            "Abs",
+            "t"
+          ]
+        },
+        {
+          "id": "P3",
+          "rhs": [
+            "Abs",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P4",
+          "rhs": [
+            "Arccos",
+            "t"
+          ]
+        },
+        {
+          "id": "P5",
+          "rhs": [
+            "Arccos",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P6",
+          "rhs": [
+            "Arcsin",
+            "t"
+          ]
+        },
+        {
+          "id": "P7",
+          "rhs": [
+            "Arcsin",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P8",
+          "rhs": [
+            "Arctan",
+            "t"
+          ]
+        },
+        {
+          "id": "P9",
+          "rhs": [
+            "Arctan",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P10",
+          "rhs": [
+            "Ceil",
+            [
+              "Add",
+              "t",
+              [
+                "Negate",
+                0.001
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "P11",
+          "rhs": [
+            "Ceil",
+            [
+              "Add",
+              [
+                "Negate",
+                "t"
+              ],
+              [
+                "Negate",
+                0.001
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "P13",
+          "rhs": [
+            "Cos",
+            "t"
+          ]
+        },
+        {
+          "id": "P14",
+          "rhs": [
+            "Cos",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P15",
+          "rhs": [
+            "Exp",
+            "t"
+          ]
+        },
+        {
+          "id": "P16",
+          "rhs": [
+            "Exp",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P18",
+          "rhs": [
+            "Floor",
+            [
+              "Add",
+              "t",
+              0.001
+            ]
+          ]
+        },
+        {
+          "id": "P19",
+          "rhs": [
+            "Floor",
+            [
+              "Add",
+              [
+                "Negate",
+                "t"
+              ],
+              0.001
+            ]
+          ]
+        },
+        {
+          "id": "P20",
+          "rhs": [
+            "Ln",
+            [
+              "Add",
+              "t",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "P22",
+          "rhs": [
+            "Log",
+            [
+              "Add",
+              "t",
+              1
+            ],
+            10
+          ]
+        },
+        {
+          "id": "P24",
+          "rhs": [
+            "Power",
+            "t",
+            2
+          ]
+        },
+        {
+          "id": "P25",
+          "rhs": [
+            "Power",
+            2,
+            "t"
+          ]
+        },
+        {
+          "id": "P26",
+          "rhs": [
+            "Power",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "id": "P29",
+          "rhs": [
+            "Power",
+            "t",
+            [
+              "Divide",
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "P31",
+          "rhs": [
+            "Sin",
+            "t"
+          ]
+        },
+        {
+          "id": "P32",
+          "rhs": [
+            "Sin",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P34",
+          "rhs": [
+            "Tan",
+            "t"
+          ]
+        },
+        {
+          "id": "P35",
+          "rhs": [
+            "Tan",
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P37",
+          "rhs": [
+            "Add",
+            "t",
+            2
+          ]
+        },
+        {
+          "id": "P38",
+          "rhs": [
+            "Add",
+            "t",
+            [
+              "Negate",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "P39",
+          "rhs": [
+            "Divide",
+            "t",
+            2
+          ]
+        },
+        {
+          "id": "P40",
+          "rhs": [
+            "Multiply",
+            "t",
+            3
+          ]
+        },
+        {
+          "id": "P41",
+          "rhs": [
+            "Add",
+            2,
+            "t"
+          ]
+        },
+        {
+          "id": "P42",
+          "rhs": [
+            "Add",
+            2,
+            [
+              "Negate",
+              "t"
+            ]
+          ]
+        },
+        {
+          "id": "P43",
+          "rhs": [
+            "Divide",
+            2,
+            [
+              "Add",
+              "t",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "P44",
+          "rhs": [
+            "Multiply",
+            3,
+            "t"
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

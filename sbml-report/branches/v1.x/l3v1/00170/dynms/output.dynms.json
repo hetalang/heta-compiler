@@ -1,0 +1,125 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:50:12.843Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [
+        {
+          "id": "k1",
+          "value": 0.75,
+          "title": "k1"
+        },
+        {
+          "id": "k2",
+          "value": 0.25,
+          "title": "k2"
+        },
+        {
+          "id": "k3",
+          "value": 0.15,
+          "title": "k3"
+        },
+        {
+          "id": "k4",
+          "value": 0.1,
+          "title": "k4"
+        }
+      ],
+      "dynamic": [
+        {
+          "id": "S1",
+          "initial": 0.0001,
+          "title": "S1",
+          "derivative": "rate_S1"
+        },
+        {
+          "id": "S3",
+          "initial": 0,
+          "title": "S3",
+          "derivative": "rate_S3"
+        },
+        {
+          "id": "S4",
+          "initial": 0,
+          "title": "S4",
+          "derivative": "rate_S4"
+        }
+      ],
+      "static": [
+        {
+          "id": "S2",
+          "initial": 0.0002,
+          "title": "S2"
+        }
+      ],
+      "assignments": [
+        {
+          "id": "rate_S1",
+          "rhs": [
+            "Add",
+            [
+              "Multiply",
+              "k2",
+              "S2"
+            ],
+            [
+              "Multiply",
+              -1,
+              "k1",
+              "S1"
+            ]
+          ]
+        },
+        {
+          "id": "rate_S3",
+          "rhs": [
+            "Add",
+            [
+              "Multiply",
+              "k3",
+              "S2"
+            ],
+            [
+              "Multiply",
+              -1,
+              "k4",
+              "S3",
+              "S4"
+            ]
+          ]
+        },
+        {
+          "id": "rate_S4",
+          "rhs": [
+            "Add",
+            [
+              "Multiply",
+              "k3",
+              "S2"
+            ],
+            [
+              "Multiply",
+              -1,
+              "k4",
+              "S3",
+              "S4"
+            ]
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

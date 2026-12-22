@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:54:55.787Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [],
+      "static": [],
+      "assignments": [
+        {
+          "id": "P1",
+          "rhs": 6.02214076e+23
+        },
+        {
+          "id": "P2",
+          "rhs": 6.02214076e+23
+        },
+        {
+          "id": "P3",
+          "rhs": 6.02214076e+23
+        },
+        {
+          "id": "P4",
+          "rhs": 6.02214076e+23
+        },
+        {
+          "id": "P5",
+          "rhs": [
+            "Add",
+            6.02214076e+23,
+            [
+              "Negate",
+              6.0221e+23
+            ]
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

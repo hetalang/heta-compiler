@@ -1,0 +1,11 @@
+[info]	No declaration file, running with defaults...
+[info]	Heta compiler v0.13.0 is initialized for the platform "undefined"
+[info]	Reading module of type "heta" from file "results/l3v1/01097/input.heta"...
+[info]	Reading module of type "sbml" from file "cases/semantic/01097/01097-sbml-l3v1.xml"...
+[info]	SBML identifiers converted: 0 renamed, 0 created.
+[error]	generatedId_0 component does not exist which is not allowed for the "update" action.
+[info]	Platform hash: 2d5f358d7c9b419d83f46506119c4199743a020c1f38a5c834328b5975c62ffd
+[info]	Setting references in elements, total length 98
+[info]	Checking for circular references in Records.
+[warn]	Units checking and export were skipped because of errors in compilation.
+[error]	Compilation finished with ERRORS!

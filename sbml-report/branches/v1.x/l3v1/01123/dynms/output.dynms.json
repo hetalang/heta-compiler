@@ -1,0 +1,73 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:55:51.334Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [
+        {
+          "id": "comp",
+          "initial": 5,
+          "derivative": "rate_comp"
+        },
+        {
+          "id": "S1_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              1,
+              5
+            ],
+            5
+          ],
+          "derivative": [
+            "Negate",
+            "sbml__J0_1"
+          ]
+        }
+      ],
+      "static": [
+        {
+          "id": "S3",
+          "initial": 4
+        }
+      ],
+      "assignments": [
+        {
+          "id": "S1",
+          "rhs": [
+            "Divide",
+            "S1_amt_",
+            "comp"
+          ]
+        },
+        {
+          "id": "sbml__J0_1",
+          "rhs": [
+            "Divide",
+            "S3",
+            10
+          ]
+        },
+        {
+          "id": "rate_comp",
+          "rhs": 1
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

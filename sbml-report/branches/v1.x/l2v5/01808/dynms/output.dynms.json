@@ -1,0 +1,108 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T12:06:37.057Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [
+        {
+          "id": "K",
+          "value": 1
+        },
+        {
+          "id": "k",
+          "value": 2
+        }
+      ],
+      "dynamic": [
+        {
+          "id": "spec_amt_",
+          "initial": [
+            "Multiply",
+            3,
+            1
+          ],
+          "derivative": "J"
+        },
+        {
+          "id": "Spec_amt_",
+          "initial": [
+            "Multiply",
+            4,
+            2
+          ],
+          "derivative": "j"
+        },
+        {
+          "id": "sPeC_amt_",
+          "initial": [
+            "Multiply",
+            5,
+            1
+          ],
+          "derivative": [
+            "Multiply",
+            2,
+            "j"
+          ]
+        }
+      ],
+      "static": [
+        {
+          "id": "C",
+          "initial": 1
+        },
+        {
+          "id": "c",
+          "initial": 2
+        }
+      ],
+      "assignments": [
+        {
+          "id": "spec",
+          "rhs": [
+            "Divide",
+            "spec_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "Spec",
+          "rhs": [
+            "Divide",
+            "Spec_amt_",
+            "c"
+          ]
+        },
+        {
+          "id": "sPeC",
+          "rhs": [
+            "Divide",
+            "sPeC_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "J",
+          "rhs": "K"
+        },
+        {
+          "id": "j",
+          "rhs": "k"
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

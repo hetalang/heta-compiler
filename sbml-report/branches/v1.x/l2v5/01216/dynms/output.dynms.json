@@ -1,0 +1,156 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T12:05:31.387Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [],
+      "static": [],
+      "assignments": [
+        {
+          "id": "a",
+          "rhs": [
+            "If",
+            [
+              "Greater",
+              2,
+              1
+            ],
+            1,
+            3
+          ]
+        },
+        {
+          "id": "b",
+          "rhs": [
+            "If",
+            [
+              "Less",
+              1,
+              2
+            ],
+            1,
+            4
+          ]
+        },
+        {
+          "id": "c",
+          "rhs": [
+            "If",
+            [
+              "GreaterEqual",
+              2,
+              1
+            ],
+            1,
+            5
+          ]
+        },
+        {
+          "id": "d",
+          "rhs": [
+            "If",
+            [
+              "LessEqual",
+              1,
+              2
+            ],
+            1,
+            6
+          ]
+        },
+        {
+          "id": "e",
+          "rhs": [
+            "If",
+            [
+              "Equal",
+              1,
+              1
+            ],
+            1,
+            7
+          ]
+        },
+        {
+          "id": "f",
+          "rhs": [
+            "If",
+            [
+              "Greater",
+              2,
+              1
+            ],
+            1,
+            8
+          ]
+        },
+        {
+          "id": "g",
+          "rhs": [
+            "If",
+            [
+              "Less",
+              1,
+              2
+            ],
+            1,
+            9
+          ]
+        },
+        {
+          "id": "h",
+          "rhs": [
+            "If",
+            [
+              "GreaterEqual",
+              2,
+              1
+            ],
+            1,
+            10
+          ]
+        },
+        {
+          "id": "i",
+          "rhs": [
+            "If",
+            [
+              "LessEqual",
+              1,
+              2
+            ],
+            1,
+            11
+          ]
+        },
+        {
+          "id": "j",
+          "rhs": [
+            "If",
+            [
+              "Equal",
+              1,
+              1
+            ],
+            1,
+            12
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

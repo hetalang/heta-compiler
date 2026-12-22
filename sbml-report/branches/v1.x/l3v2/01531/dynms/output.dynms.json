@@ -1,0 +1,1656 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:47:43.466Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [
+        {
+          "id": "trig",
+          "initial": -5.3,
+          "derivative": "rate_trig"
+        }
+      ],
+      "static": [
+        {
+          "id": "P0",
+          "initial": 0
+        },
+        {
+          "id": "P1",
+          "initial": 0
+        },
+        {
+          "id": "P2",
+          "initial": 0
+        },
+        {
+          "id": "P3",
+          "initial": 0
+        },
+        {
+          "id": "P4",
+          "initial": 0
+        },
+        {
+          "id": "P5",
+          "initial": 0
+        },
+        {
+          "id": "P6",
+          "initial": 0
+        },
+        {
+          "id": "P7",
+          "initial": 0
+        },
+        {
+          "id": "P8",
+          "initial": 0
+        },
+        {
+          "id": "P9",
+          "initial": 0
+        },
+        {
+          "id": "P10",
+          "initial": 0
+        },
+        {
+          "id": "P11",
+          "initial": 0
+        },
+        {
+          "id": "P12",
+          "initial": 0
+        },
+        {
+          "id": "P13",
+          "initial": 0
+        },
+        {
+          "id": "P14",
+          "initial": 0
+        },
+        {
+          "id": "P15",
+          "initial": 0
+        },
+        {
+          "id": "P16",
+          "initial": 0
+        },
+        {
+          "id": "P17",
+          "initial": 0
+        },
+        {
+          "id": "P18",
+          "initial": 0
+        },
+        {
+          "id": "P19",
+          "initial": 0
+        },
+        {
+          "id": "P20",
+          "initial": 0
+        },
+        {
+          "id": "P21",
+          "initial": 0
+        },
+        {
+          "id": "P22",
+          "initial": 0
+        },
+        {
+          "id": "P23",
+          "initial": 0
+        },
+        {
+          "id": "P24",
+          "initial": 0
+        },
+        {
+          "id": "P25",
+          "initial": 0
+        },
+        {
+          "id": "P26",
+          "initial": 0
+        },
+        {
+          "id": "P27",
+          "initial": 0
+        },
+        {
+          "id": "P28",
+          "initial": 0
+        },
+        {
+          "id": "P29",
+          "initial": 0
+        },
+        {
+          "id": "P30",
+          "initial": 0
+        },
+        {
+          "id": "P31",
+          "initial": 0
+        },
+        {
+          "id": "P32",
+          "initial": 0
+        },
+        {
+          "id": "P33",
+          "initial": 0
+        },
+        {
+          "id": "P34",
+          "initial": 0
+        },
+        {
+          "id": "P35",
+          "initial": 0
+        },
+        {
+          "id": "P36",
+          "initial": 0
+        },
+        {
+          "id": "P37",
+          "initial": 0
+        },
+        {
+          "id": "P38",
+          "initial": 0
+        },
+        {
+          "id": "P39",
+          "initial": 0
+        },
+        {
+          "id": "P40",
+          "initial": 0
+        },
+        {
+          "id": "P41",
+          "initial": 0
+        },
+        {
+          "id": "P42",
+          "initial": 0
+        },
+        {
+          "id": "P43",
+          "initial": 0
+        },
+        {
+          "id": "P44",
+          "initial": 0
+        },
+        {
+          "id": "P45",
+          "initial": 0
+        },
+        {
+          "id": "P46",
+          "initial": 0
+        },
+        {
+          "id": "P47",
+          "initial": 0
+        },
+        {
+          "id": "P48",
+          "initial": 0
+        },
+        {
+          "id": "P49",
+          "initial": 0
+        },
+        {
+          "id": "P50",
+          "initial": 0
+        },
+        {
+          "id": "P51",
+          "initial": 0
+        },
+        {
+          "id": "P52",
+          "initial": 0
+        },
+        {
+          "id": "P53",
+          "initial": 0
+        },
+        {
+          "id": "P54",
+          "initial": 0
+        },
+        {
+          "id": "P55",
+          "initial": 0
+        }
+      ],
+      "assignments": [
+        {
+          "id": "rate_trig",
+          "rhs": 1
+        }
+      ],
+      "timeEvents": [],
+      "events": [
+        {
+          "id": "E0",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              "ExponentialE"
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P0",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E1",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Exp",
+                "ExponentialE"
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P1",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E2",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Abs",
+                -1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P2",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E3",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Abs",
+                1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P3",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E4",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arccos",
+                -1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P4",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E5",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arccos",
+                0.5
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P5",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E6",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arcsin",
+                1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P6",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E7",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arcsin",
+                -0.5
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P7",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E8",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arctan",
+                2.8
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P8",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E9",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arctan",
+                -7.09
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P9",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E10",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ceil",
+                0.5
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P10",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E11",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ceil",
+                3.55
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P11",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E12",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ceil",
+                -4.6
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P12",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E13",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Cos",
+                9.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P13",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E14",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Cos",
+                -0.22
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P14",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E15",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Exp",
+                0
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P15",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E16",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Exp",
+                1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P16",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E17",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Exp",
+                0.77
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P17",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E18",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Floor",
+                -4.6
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P18",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E19",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Floor",
+                9.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P19",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E20",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                0.2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P20",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E21",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P21",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E22",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Log",
+                0.2,
+                10
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P22",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E23",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Log",
+                1,
+                10
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P23",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E24",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                1,
+                2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P24",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E25",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                2,
+                2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P25",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E26",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                1.4,
+                5.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P26",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E27",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                4,
+                2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P27",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E28",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                3.1,
+                2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P28",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E29",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                4,
+                [
+                  "Divide",
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P29",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E30",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Power",
+                7.4,
+                [
+                  "Divide",
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P30",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E31",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Sin",
+                2.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P31",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E32",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Sin",
+                0
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P32",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E33",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Sin",
+                -5.9
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P33",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E34",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Tan",
+                0
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P34",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E35",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Tan",
+                1.11
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P35",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E36",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Tan",
+                -6
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P36",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E37",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Sec",
+                0.5
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P37",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E38",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Csc",
+                4.5
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P38",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E39",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Cot",
+                0.2
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P39",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E40",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Multiply",
+                0.5,
+                [
+                  "Add",
+                  [
+                    "Exp",
+                    0.3
+                  ],
+                  [
+                    "Negate",
+                    [
+                      "Exp",
+                      -0.3
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P40",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E41",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Multiply",
+                0.5,
+                [
+                  "Add",
+                  [
+                    "Exp",
+                    1.7
+                  ],
+                  [
+                    "Exp",
+                    -1.7
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P41",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E42",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arcsec",
+                2.3
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P42",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E43",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arccsc",
+                1.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P43",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E44",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Arccot",
+                -0.1
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P44",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E45",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                [
+                  "Add",
+                  99,
+                  [
+                    "Sqrt",
+                    [
+                      "Add",
+                      [
+                        "Power",
+                        99,
+                        2
+                      ],
+                      1
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P45",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E46",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                [
+                  "Add",
+                  1.34,
+                  [
+                    "Sqrt",
+                    [
+                      "Add",
+                      [
+                        "Power",
+                        1.34,
+                        2
+                      ],
+                      [
+                        "Negate",
+                        1
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P46",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E47",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Multiply",
+                0.5,
+                [
+                  "Ln",
+                  [
+                    "Divide",
+                    [
+                      "Add",
+                      1,
+                      -0.7
+                    ],
+                    [
+                      "Add",
+                      1,
+                      [
+                        "Negate",
+                        -0.7
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P47",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E48",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                [
+                  "Divide",
+                  [
+                    "Add",
+                    1,
+                    [
+                      "Sqrt",
+                      [
+                        "Add",
+                        1,
+                        [
+                          "Negate",
+                          [
+                            "Power",
+                            0.42,
+                            2
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  0.42
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P48",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E49",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Ln",
+                [
+                  "Add",
+                  [
+                    "Divide",
+                    1,
+                    0.01
+                  ],
+                  [
+                    "Sqrt",
+                    [
+                      "Add",
+                      1,
+                      [
+                        "Divide",
+                        1,
+                        [
+                          "Power",
+                          0.01,
+                          2
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P49",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E50",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Multiply",
+                0.5,
+                [
+                  "Ln",
+                  [
+                    "Divide",
+                    [
+                      "Add",
+                      8.2,
+                      1
+                    ],
+                    [
+                      "Add",
+                      8.2,
+                      [
+                        "Negate",
+                        1
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P50",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E51",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Multiply"
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P51",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E52",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "Greater",
+              "trig",
+              [
+                "Add"
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P52",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E53",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "And",
+              [
+                "Greater",
+                "trig",
+                0
+              ],
+              "True"
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P53",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E54",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "And",
+              [
+                "Greater",
+                "trig",
+                0
+              ],
+              [
+                "Not",
+                "False"
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P54",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        },
+        {
+          "id": "E55",
+          "trigger": {
+            "type": "conditional",
+            "rhs": [
+              "And",
+              [
+                "Greater",
+                "trig",
+                0
+              ],
+              [
+                "Not",
+                "False"
+              ]
+            ],
+            "detection": "step"
+          },
+          "actions": [
+            {
+              "state": "P55",
+              "rhs": 2
+            }
+          ],
+          "active": true
+        }
+      ],
+      "observables": []
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T12:06:32.575Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [],
+      "static": [
+        {
+          "id": "C",
+          "initial": 3
+        },
+        {
+          "id": "S1_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              2,
+              3
+            ],
+            3
+          ]
+        },
+        {
+          "id": "S2_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              2,
+              3
+            ],
+            3
+          ]
+        },
+        {
+          "id": "S3",
+          "initial": 2
+        }
+      ],
+      "assignments": [
+        {
+          "id": "S1",
+          "rhs": [
+            "Divide",
+            "S1_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "x",
+          "rhs": "S1"
+        },
+        {
+          "id": "S2",
+          "rhs": [
+            "Divide",
+            "S2_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "y",
+          "rhs": "S2"
+        },
+        {
+          "id": "z",
+          "rhs": "S3"
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

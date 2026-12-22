@@ -1,0 +1,16 @@
+[info]	No declaration file, running with defaults...
+[info]	Heta compiler v0.13.0 is initialized for the platform "undefined"
+[info]	Reading module of type "heta" from file "results/l3v1/01449/input.heta"...
+[info]	Reading module of type "sbml" from file "cases/semantic/01449/01449-sbml-l3v1.xml"...
+[info]	SBML identifiers converted: 0 renamed, 2 created.
+[error]	A1_sr component does not exist which is not allowed for the "update" action.
+[error]	A1_sr2 component does not exist which is not allowed for the "update" action.
+[error]	A1_sr2 component does not exist which is not allowed for the "update" action.
+[error]	A1_sr component does not exist which is not allowed for the "update" action.
+[info]	Platform hash: a3a657a16424021e7a9eec68c8a521db7a6b4b4a018d857bb96c7f15bb2ee36b
+[info]	Setting references in elements, total length 95
+[error]	rate_A1_sr2 Property "actors[0].target" has lost reference "A1_sr2".
+[error]	rate_A1_sr Property "actors[0].target" has lost reference "A1_sr".
+[info]	Checking for circular references in Records.
+[warn]	Units checking and export were skipped because of errors in compilation.
+[error]	Compilation finished with ERRORS!

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:43:44.372Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [
+        {
+          "id": "kf",
+          "value": 2.5,
+          "title": "kf"
+        },
+        {
+          "id": "kr",
+          "value": 0.2,
+          "title": "kr"
+        }
+      ],
+      "dynamic": [
+        {
+          "id": "S1_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              1,
+              1
+            ],
+            1
+          ],
+          "title": "S1",
+          "derivative": [
+            "Negate",
+            "reaction1"
+          ]
+        },
+        {
+          "id": "S2_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              0.5,
+              1
+            ],
+            1
+          ],
+          "title": "S2",
+          "derivative": "reaction1"
+        },
+        {
+          "id": "S3_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              0,
+              1
+            ],
+            1
+          ],
+          "title": "S3",
+          "derivative": "reaction1"
+        },
+        {
+          "id": "S4_amt_",
+          "initial": [
+            "Multiply",
+            [
+              "Divide",
+              0.5,
+              1
+            ],
+            1
+          ],
+          "title": "S4",
+          "derivative": [
+            "Multiply",
+            "rate_S4",
+            "C"
+          ]
+        }
+      ],
+      "static": [
+        {
+          "id": "C",
+          "initial": 1,
+          "title": "C"
+        }
+      ],
+      "assignments": [
+        {
+          "id": "S4",
+          "rhs": [
+            "Divide",
+            "S4_amt_",
+            "C"
+          ],
+          "title": "S4"
+        },
+        {
+          "id": "S1",
+          "rhs": [
+            "Divide",
+            "S1_amt_",
+            "C"
+          ],
+          "title": "S1"
+        },
+        {
+          "id": "S2",
+          "rhs": [
+            "Divide",
+            "S2_amt_",
+            "C"
+          ],
+          "title": "S2"
+        },
+        {
+          "id": "S3",
+          "rhs": [
+            "Divide",
+            "S3_amt_",
+            "C"
+          ],
+          "title": "S3"
+        },
+        {
+          "id": "reaction1",
+          "rhs": [
+            "Multiply",
+            "C",
+            [
+              "Add",
+              [
+                "Multiply",
+                "kf",
+                "S1"
+              ],
+              [
+                "Multiply",
+                -1,
+                "kr",
+                "S2",
+                "S3"
+              ]
+            ]
+          ],
+          "title": "reaction1"
+        },
+        {
+          "id": "rate_S4",
+          "rhs": 0.15
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}

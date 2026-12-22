@@ -1,0 +1,14 @@
+[info]	No declaration file, running with defaults...
+[info]	Heta compiler v0.13.0 is initialized for the platform "undefined"
+[info]	Reading module of type "heta" from file "results/l3v1/01444/input.heta"...
+[info]	Reading module of type "sbml" from file "cases/semantic/01444/01444-sbml-l3v1.xml"...
+[info]	SBML identifiers converted: 1 renamed, 0 created.
+[error]	A1_sr component does not exist which is not allowed for the "update" action.
+[error]	A1_sr2 component does not exist which is not allowed for the "update" action.
+[error]	A1_sr component does not exist which is not allowed for the "update" action.
+[error]	A1_sr2 component does not exist which is not allowed for the "update" action.
+[info]	Platform hash: e2e203dd7a2e521aa76ad30c5154259bd15b9bbda4c757b9c25c4aa04af99c97
+[info]	Setting references in elements, total length 94
+[info]	Checking for circular references in Records.
+[warn]	Units checking and export were skipped because of errors in compilation.
+[error]	Compilation finished with ERRORS!

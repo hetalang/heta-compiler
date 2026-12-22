@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hetalang/heta-compiler/v0.13.0/src/dynms/dynms.schema.json",
+  "dynms": "0.3.0",
+  "generator": {
+    "name": "heta-compiler",
+    "version": "0.13.0"
+  },
+  "created": "2026-12-22T11:49:04.688Z",
+  "license": "UNLICENSED",
+  "models": [
+    {
+      "id": "nameless",
+      "timeVariable": {
+        "id": "t"
+      },
+      "constants": [],
+      "dynamic": [],
+      "static": [
+        {
+          "id": "C",
+          "initial": 1
+        },
+        {
+          "id": "c",
+          "initial": 2
+        },
+        {
+          "id": "spec_amt_",
+          "initial": [
+            "Multiply",
+            3,
+            1
+          ]
+        },
+        {
+          "id": "Spec_amt_",
+          "initial": [
+            "Multiply",
+            4,
+            2
+          ]
+        },
+        {
+          "id": "sPeC_amt_",
+          "initial": [
+            "Multiply",
+            5,
+            1
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "id": "spec",
+          "rhs": [
+            "Divide",
+            "spec_amt_",
+            "C"
+          ]
+        },
+        {
+          "id": "Spec",
+          "rhs": [
+            "Divide",
+            "Spec_amt_",
+            "c"
+          ]
+        },
+        {
+          "id": "sPeC",
+          "rhs": [
+            "Divide",
+            "sPeC_amt_",
+            "C"
+          ]
+        }
+      ],
+      "timeEvents": [],
+      "events": [],
+      "observables": []
+    }
+  ]
+}
