@@ -1,4 +1,4 @@
-[![GitHub issues](https://img.shields.io/github/issues/hetalang/heta-compiler.svg)](https://GitHub.com/hetalang/heta-compiler/issues/)[![GitHub license](https://img.shields.io/github/license/hetalang/heta-compiler.svg)](https://github.com/hetalang/heta-compiler/blob/master/LICENSE)[![GitHub npm](https://img.shields.io/npm/v/heta-compiler/latest.svg)](https://www.npmjs.com/package/heta-compiler)
+[![GitHub issues](https://img.shields.io/github/issues/hetalang/heta-compiler.svg)](https://GitHub.com/hetalang/heta-compiler/issues/)[![GitHub license](https://img.shields.io/github/license/hetalang/heta-compiler.svg)](https://github.com/hetalang/heta-compiler/blob/main/LICENSE)[![GitHub npm](https://img.shields.io/npm/v/heta-compiler/latest.svg)](https://www.npmjs.com/package/heta-compiler)
 
 # Heta compiler
 
@@ -101,7 +101,7 @@ console.log(builder.container.hetaErrors());
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See the [LICENSE](https://raw.githubusercontent.com/hetalang/heta-compiler/refs/heads/master/LICENSE) text.
+Licensed under the Apache License, Version 2.0. See the [LICENSE](https://raw.githubusercontent.com/hetalang/heta-compiler/refs/heads/main/LICENSE) text.
 
 ## Authors and history
 

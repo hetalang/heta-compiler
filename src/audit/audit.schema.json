@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/master/src/audit/audit.schema.json",
+  "$id": "https://raw.githubusercontent.com/hetalang/heta-compiler/main/src/audit/audit.schema.json",
   "title": "Heta model audit configuration",
   "description": "Describes configuration overrides for Heta model audit checks.",
   "type": "object",

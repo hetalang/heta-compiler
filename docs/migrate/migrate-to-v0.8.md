@@ -2,7 +2,7 @@
 
 Heta compiler of **version 0.8** follows the [Heta standard](/specifications/) of **version 0.4.5**.
 
-To use the newer Heta compiler you should make some updates to the platform files. To see the other updates see [change log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md).
+To use the newer Heta compiler you should make some updates to the platform files. To see the other updates see [change log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md).
 
 See also [Migrate to v0.6](./migrate-to-v0.6), [Migrate to v0.7](./migrate-to-v0.7).
 

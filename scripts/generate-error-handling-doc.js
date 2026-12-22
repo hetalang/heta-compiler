@@ -11,7 +11,7 @@ const defaultLinkOpen = markdown.renderer.rules.link_open ||
 markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
   const href = tokens[index].attrGet('href');
   if (href && href.startsWith('../src/')) {
-    tokens[index].attrSet('href', `https://github.com/hetalang/heta-compiler/blob/master/${href.slice(3)}`);
+    tokens[index].attrSet('href', `https://github.com/hetalang/heta-compiler/blob/main/${href.slice(3)}`);
   }
   return defaultLinkOpen(tokens, index, options, env, renderer);
 };

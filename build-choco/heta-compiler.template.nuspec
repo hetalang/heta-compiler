@@ -27,7 +27,7 @@ Metelkin, E., (2021). Heta compiler: a software tool for the development of larg
     <summary>Heta Compiler is a tool for developing Quantitative Systems Pharmacology (QSP) and Systems Biology platforms. It integrates modules in formats like Heta language code, Excel, JSON/YAML, or SBML and transforms them into dynamical models.</summary>
     <language>en-US</language>
     <projectUrl>https://hetalang.github.io/hetacompiler/</projectUrl>
-    <licenseUrl>https://github.com/hetalang/heta-compiler/blob/master/LICENSE</licenseUrl>
+    <licenseUrl>https://github.com/hetalang/heta-compiler/blob/main/LICENSE</licenseUrl>
     <tags>heta cli tools windows</tags>
     <dependencies />
   </metadata>
