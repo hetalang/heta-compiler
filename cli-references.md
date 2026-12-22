@@ -125,13 +125,13 @@ DONE.
 
 If we check the content of the created "test" directory we will see the following:
 
-**src/index.heta** : the default heta file containing platform template. [index.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/main/bin/init/index0.heta)
+**src/index.heta** : the default heta file containing platform template. [index.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/master/bin/init/index0.heta)
 
-**src/qsp-units.heta** : pre-defined list of units. You don't have to use it. [qsp-units.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/main/bin/init/qsp-units.heta)
+**src/qsp-units.heta** : pre-defined list of units. You don't have to use it. [qsp-units.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/master/bin/init/qsp-units.heta)
 
-**src/qsp-functions.heta** : pre-defined set of additional functions. You may not need it. [qsp-functions.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/main/bin/init/qsp-functions.heta)
+**src/qsp-functions.heta** : pre-defined set of additional functions. You may not need it. [qsp-functions.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/master/bin/init/qsp-functions.heta)
 
-**src/table.xlsx** : pre-defined [table module](/specifications/tabular-format.html) template. It is created only if you select the "table" file type initializing directory. [table.xlsx](https://raw.githubusercontent.com/hetalang/heta-compiler/main/bin/init/table.xlsx)
+**src/table.xlsx** : pre-defined [table module](/specifications/tabular-format.html) template. It is created only if you select the "table" file type initializing directory. [table.xlsx](https://raw.githubusercontent.com/hetalang/heta-compiler/master/bin/init/table.xlsx)
 
 **platform.yml** : default declaration file.
 

@@ -17,8 +17,8 @@ The `qsp-functions.heta` file contains a curated list of additional functions sp
 
 ## Best Practices
 
-2. Organize new functions in dedicated files or include them in the main `index.heta` for better maintainability.
-3. Keep the `qsp-functions.heta` file intact to ensure a consistent and predictable setup for your project.
+1. Organize new functions in dedicated files or include them in the main `index.heta` for better maintainability.
+2. Keep the `qsp-functions.heta` file intact to ensure a consistent and predictable setup for your project.
 
 ## Content
 
@@ -63,34 +63,54 @@ The `qsp-functions.heta` file contains a curated list of additional functions sp
 
 // inverse hyperbolic functions
 
-#defineFunction arcsinh {
+#defineFunction asinh {
     arguments: [x],
     math: "ln(x + sqrt(x^2 + 1))"
 };
 
-#defineFunction arccosh {
+#defineFunction acosh {
     arguments: [x],
     math: "ln(x + sqrt(x^2 - 1))"
 };
 
-#defineFunction arctanh {
+#defineFunction atanh {
     arguments: [x],
     math: "0.5 * ln((1 + x) / (1 - x))"
 };
 
-#defineFunction arcsech {
+#defineFunction asech {
     arguments: [x],
     math: "ln((1 + sqrt(1 - x^2)) / x)"
 };
 
-#defineFunction arccsch {
+#defineFunction acsch {
     arguments: [x],
     math: "ln(1 / x + sqrt(1 + 1 / x^2))"
 };
 
-#defineFunction arccoth {
+#defineFunction acoth {
     arguments: [x],
     math: "0.5 * ln((x + 1) / (x - 1))"
+};
+
+// integer division helpers
+
+#defineFunction quotient {
+    arguments: [x, y],
+    math: "sign(x / y) * floor(abs(x / y))"
+};
+
+#defineFunction rem {
+    arguments: [x, y],
+    math: "x - y * sign(x / y) * floor(abs(x / y))"
+};
+
+
+// logical helpers
+
+#defineFunction implies {
+    arguments: [A, B],
+    math: "(not A) or B"
 };
 ```
 

@@ -161,7 +161,7 @@ npm i -g heta-compiler
 
 The standalone binary and Homebrew formula do not support Intel Macs or macOS before 13.5; macOS 10.14 and earlier are unsupported.
 
-## In Node environment
+## In NodeJS environment
 
 [NodeJS](https://nodejs.org/en/) must be installed prior to Heta compiler installation. The recommended version is **NodeJS v24**.
 

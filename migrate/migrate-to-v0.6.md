@@ -2,7 +2,7 @@
 
 Heta compiler of **version 0.6** follows the [Heta standard](/specifications/) of **version 0.4**.
 
-The new Heta specifications has several incompatibilities. To use the newer Heta compiler you should make some updates to thee platform files. To see the other updates see [change log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md).
+The new Heta specifications has several incompatibilities. To use the newer Heta compiler you should make some updates to thee platform files. To see the other updates see [change log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md).
 
 You don't need it for newly created platform.
 
@@ -30,7 +30,7 @@ You don't need it for newly created platform.
     }
     ```
 
-1. If you use **qsp-units.heta** substitute it by the downloaded file [qsp-units.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/main/bin/init/qsp-units.heta ':target=_blank :download')
+1. If you use **qsp-units.heta** substitute it by the downloaded file [qsp-units.heta](https://raw.githubusercontent.com/hetalang/heta-compiler/master/bin/init/qsp-units.heta ':target=_blank :download')
 
 1. Update the `@UnitDef` instances by `#defineUnit` action.
 
