@@ -4,7 +4,7 @@ The v0.11 release of Heta compiler improves stability and export consistency (DB
 
 The **v0.11** version keeps compatibility with the same Heta standard generation used in v0.10 projects.
 
-For full details, see the [change log](https://github.com/hetalang/heta-compiler/blob/master/CHANGELOG.md).
+For full details, see the [change log](https://github.com/hetalang/heta-compiler/blob/main/CHANGELOG.md).
 
 See also: [Migrate to v0.8](./migrate-to-v0.8), [Migrate to v0.9](./migrate-to-v0.9), [Migrate to v0.10](./migrate-to-v0.10).
 
