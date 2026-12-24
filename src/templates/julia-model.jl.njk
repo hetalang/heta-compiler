@@ -330,7 +330,7 @@ function {{ id }}_{{ event.switcher.id }}_affect_func_(__integrator__)
     {%- endfor -%}
     ) = (
     {%- for assignment in event.affect -%}
-    {{ assignment.getAssignment(event.switcher.id).toJuliaString(false, img.pTranslator) }}{{ '*' + assignment.compartment if assignment.instanceOf('Species') and not assignment.isAmount }},
+    {{ '(' if assignment.instanceOf('Species') and not assignment.isAmount }}{{ assignment.getAssignment(event.switcher.id).toJuliaString(false, img.pTranslator) }}{{ ')*' + assignment.compartment if assignment.instanceOf('Species') and not assignment.isAmount }},
     {%- endfor -%}
     )
     
