@@ -12,14 +12,11 @@ describe('A019 PMID identifiers', () => {
     const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
       () => JSON.stringify(source)).run();
     const originalSpawnSync = childProcess.spawnSync;
-    childProcess.spawnSync = (command, args, options) => {
-      const request = JSON.parse(options.input);
-      expect(request).to.deep.equal({
-        urls: ['https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=16381840'],
-        timeout: 5000,
-        requirePubMedRecord: true
-      });
-      return {status: 0, stdout: JSON.stringify([[request.urls[0], 'PubMed did not return a record for this PMID']])};
+    childProcess.spawnSync = (command, args) => {
+      expect(command).to.equal('curl');
+      expect(args[args.indexOf('--url') + 1]).to.equal('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=16381840');
+      expect(args[args.indexOf('--max-time') + 1]).to.equal('5');
+      return {status: 0, stdout: '{"result":{}}\n200'};
     };
     try {
       builder.audit(isolatedConfig({

@@ -14,9 +14,11 @@ describe('A018 DOI identifiers', () => {
     const builder = new Builder({importModule: {source: 'model.json', type: 'json'}},
       () => JSON.stringify(source)).run();
     const originalSpawnSync = childProcess.spawnSync;
-    childProcess.spawnSync = (command, args, options) => {
-      expect(JSON.parse(options.input)).to.deep.equal({urls: ['https://doi.org/10.1234/abc'], timeout: 500});
-      return {status: 0, stdout: JSON.stringify([['https://doi.org/10.1234/abc', 'HTTP 404']])};
+    childProcess.spawnSync = (command, args) => {
+      expect(command).to.equal('curl');
+      expect(args[args.indexOf('--url') + 1]).to.equal('https://doi.org/10.1234/abc');
+      expect(args[args.indexOf('--max-time') + 1]).to.equal('0.5');
+      return {status: 0, stdout: '\n404'};
     };
     try {
       builder.audit(isolatedConfig({

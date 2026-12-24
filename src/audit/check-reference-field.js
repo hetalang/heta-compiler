@@ -4,6 +4,7 @@ const HetaLevelError = require('../heta-level-error');
 const { _parsePath } = require('../utils');
 const { validateOptions } = require('./utils');
 const checkUrlsSync = require('./check-urls-sync');
+const logUnavailable = require('./log-unavailable');
 
 const validate = ajv.compile({
   type: 'object',
@@ -59,7 +60,14 @@ function checkReferenceField({container, logger}, {options, description, severit
       });
     }
   }
-  for (const [url, reason] of checkUrlsSync([...urls.keys()], options.timeout, auditCode, requirePubMedRecord)) {
+  const failures = checkUrlsSync([...urls.keys()], options.timeout, auditCode, requirePubMedRecord);
+  if (failures === null) {
+    const invalid = list.map((item) => `${String(item[label.toLowerCase()])}: ${item.reason} (${item.locations.map(({space, id, path}) => `${space} / ${id} / ${path}`).join(', ')})`);
+    logUnavailable(logger, {auditCode, description, severity: 'warn',
+      summary: ['curl is not available; URLs were not checked.', ...invalid].join('\n'), list});
+    return;
+  }
+  for (const [url, reason] of failures) {
     list.push({url, reason, locations: urls.get(url)});
   }
   const status = list.length ? 'fail' : 'pass';

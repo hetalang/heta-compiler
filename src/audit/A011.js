@@ -5,6 +5,7 @@ const HetaLevelError = require('../heta-level-error');
 const { _parsePath } = require('../utils');
 const { validateOptions, validatePaths } = require('./utils');
 const checkUrlsSync = require('./check-urls-sync');
+const logUnavailable = require('./log-unavailable');
 
 const markdown = new MarkdownIt({linkify: true});
 const validate = ajv.compile({
@@ -65,8 +66,12 @@ function checkA011({container, logger}, {options, description, severity}) {
     }
   }
 
-  const list = checkUrlsSync([...urls.keys()], options.timeout, 'A011')
-    .map(([url, reason]) => ({url, reason, locations: [...urls.get(url).values()]}));
+  const failures = checkUrlsSync([...urls.keys()], options.timeout, 'A011');
+  if (failures === null) {
+    logUnavailable(logger, {auditCode: 'A011', description, severity: 'warn', summary: 'curl is not available; URLs were not checked.'});
+    return;
+  }
+  const list = failures.map(([url, reason]) => ({url, reason, locations: [...urls.get(url).values()]}));
   const status = list.length ? 'fail' : 'pass';
   const summary = list.map(({url, reason, locations}) =>
     `${url}: ${reason} (${locations.map(({space, id, path}) => `${space} / ${id} / ${path}`).join(', ')})`

@@ -33,12 +33,13 @@ function result(builder) {
 describe('A011 accessible component URLs', () => {
   it('checks nested and Markdown links once and reports their component paths synchronously', () => {
     const originalSpawnSync = childProcess.spawnSync;
-    childProcess.spawnSync = (command, args, options) => {
-      expect(JSON.parse(options.input)).to.deep.equal({
-        urls: ['https://example.test/missing', 'https://example.test/ok'],
-        timeout: 1250
-      });
-      return {status: 0, stdout: JSON.stringify([['https://example.test/missing', 'HTTP 404']])};
+    const requested = [];
+    childProcess.spawnSync = (command, args) => {
+      expect(command).to.equal('curl');
+      expect(args[args.indexOf('--max-time') + 1]).to.equal('1.25');
+      const url = args[args.indexOf('--url') + 1];
+      requested.push(url);
+      return {status: 0, stdout: url.endsWith('/missing') ? '\n404' : '\n200'};
     };
     try {
       const builder = build();
@@ -52,6 +53,7 @@ describe('A011 accessible component URLs', () => {
           {space: 'nameless', id: 'rate', path: 'aux.references[0]'}
         ]
       }]);
+      expect(requested).to.deep.equal(['https://example.test/missing', 'https://example.test/ok']);
     } finally {
       childProcess.spawnSync = originalSpawnSync;
     }
