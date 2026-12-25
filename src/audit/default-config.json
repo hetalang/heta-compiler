@@ -371,6 +371,13 @@
     "M007": {
       "description": "Stoichiometric conservation laws",
       "enabled": true
+    },
+    "M008": {
+      "description": "Structurally blocked steady-state flux directions",
+      "enabled": true,
+      "questions": [
+        "Are any of the listed processes expected to carry flux in a blocked direction at steady state?"
+      ]
     }
   }
 }

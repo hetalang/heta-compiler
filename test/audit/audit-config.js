@@ -124,7 +124,7 @@ describe('CLI audit configuration', () => {
     const auditCodes = builder.container.defaultLogs.filter(({opt}) => opt?.auditCode).map(({opt}) => opt.auditCode);
     expect(auditCodes).to.have.ordered.members([
       ...Object.keys(defaultConfig.preflightChecks), ...Object.keys(defaultConfig.automaticChecks),
-      'M001', 'M002', 'M003', 'M004', 'M005', 'M006', 'M007'
+      'M001', 'M002', 'M003', 'M004', 'M005', 'M006', 'M007', 'M008'
     ]);
   });
 

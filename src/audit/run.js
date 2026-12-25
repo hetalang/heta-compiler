@@ -10,7 +10,8 @@ const manualChecks = {
   M004: require('./M004'),
   M005: require('./M005'),
   M006: require('./M006'),
-  M007: require('./M007')
+  M007: require('./M007'),
+  M008: require('./M008')
 };
 const checkGroups = [
   ['preflightChecks', {P001: require('./P001'), P002: require('./P002')}],
