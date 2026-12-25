@@ -3,9 +3,9 @@
   "dynms": "0.2.2",
   "generator": {
     "name": "heta-compiler",
-    "version": "0.12.4"
+    "version": "0.12.5"
   },
-  "created": "2026-12-17T10:29:04.072Z",
+  "created": "2026-12-25T13:59:53.028Z",
   "license": "UNLICENSED",
   "models": [
     {
