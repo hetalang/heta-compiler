@@ -82,7 +82,6 @@ The old inline export syntax will be deprecated but supported in the current ver
 
    **Or After (JSON format):**
    ```json
-   # in platform.json
    ...
    "export": [
        {"format": "DBSolve", "filepath": "model", "powTransform": "function"},
