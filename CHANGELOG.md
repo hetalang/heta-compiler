@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.12.5
+
+- Fixed Julia export of event assignments for concentration species so the entire expression is converted using the pre-event compartment volume.
+- Fixed URL, DOI, and PMID audit checks in standalone builds. The checks use `curl` and are skipped with a warning when it is unavailable.
+- Added manual audit rule `M007` to report independent stoichiometric conservation laws for dynamic states in each concrete namespace.
+
 ## 0.12.4
 
 - Added diagnostic codes and context to build messages and improved validation of modules, expressions, and units.

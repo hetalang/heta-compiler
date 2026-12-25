@@ -367,6 +367,10 @@
         "Is the model structure logically organized?",
         "Are there any unexpected or misplaced components?"
       ]
+    },
+    "M007": {
+      "description": "Stoichiometric conservation laws",
+      "enabled": true
     }
   }
 }
