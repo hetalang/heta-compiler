@@ -52,7 +52,7 @@ function checkA021({ container }, { options, description, severity }) {
   );
 
   let status = hasMissing ? 'fail' : 'pass';
-  const level = status === 'pass' ? 'info' : severity
+  const level = status === 'pass' ? 'info' : severity;
   const summaryLines = results.flatMap((item) =>
     Object.keys(options).flatMap((cls) =>
       Object.entries(item[cls])

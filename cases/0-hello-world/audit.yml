@@ -5,7 +5,7 @@ preflightChecks:
     description: Running Heta Compiler version must satisfy the audit requirement
     severity: error
     options:
-      builderVersion: '0.12.4'
+      builderVersion: '0.12.5'
   P002:
     description: Configured audit rules must be registered
     severity: error
@@ -49,7 +49,7 @@ automaticChecks:
     severity: error
     options:
       versions:
-        - 0.12.4
+        - 0.12.5
   A006:
     description: Required model export formats
     severity: error
